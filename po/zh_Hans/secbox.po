@@ -1441,8 +1441,8 @@ msgstr "NFT 版本"
 msgid "Set Expiry"
 msgstr "集合过期时间"
 
-msgid "Waiting for WAN connection..."
-msgstr "等待 WAN 拨号连接..."
+msgid "Waiting for WAN"
+msgstr "等待 WAN 联网"
 
 msgid "Not run yet"
 msgstr "尚未运行"
@@ -1462,8 +1462,8 @@ msgstr "禁用服务"
 msgid "SecBox service is enabled and will start automatically once WAN is connected."
 msgstr "SecBox 服务已启用，将在 WAN 口连接后自动启动。"
 
-msgid "Not Ready (Check Logs)"
-msgstr "未就绪（请查看处理日志）"
+msgid "Not Ready"
+msgstr "未就绪"
 
 msgid "Service inactive"
 msgstr "服务未激活"
@@ -1651,8 +1651,8 @@ msgstr "0（正常）"
 msgid "1 attempt (Strict)"
 msgstr "1 次（严格）"
 
-msgid "1 day (Recommended)"
-msgstr "1 天（推荐）"
+msgid "1 day"
+msgstr "1 天"
 
 msgid "1 hour"
 msgstr "1 小时"
@@ -1687,8 +1687,8 @@ msgstr "5 分钟（推荐）"
 msgid "6 hours"
 msgstr "6 小时"
 
-msgid "7 days"
-msgstr "7 天"
+msgid "7 days (Recommended)"
+msgstr "7 天（推荐）"
 
 msgid "AFRINIC - Africa"
 msgstr "AFRINIC - 非洲"
@@ -2778,6 +2778,51 @@ msgstr "VPN 机房 IP"
 
 msgid "Malware Webclient Feed"
 msgstr "恶意 Web 客户端"
+
+msgid "Enable Blocklist GeoIP Tags"
+msgstr "启用黑名单归属地标记"
+
+msgid "Show country and city tags for blocked IPs and auto-banned attackers in the Blocklist page."
+msgstr "在黑名单页面自动查询并标注被封禁 IP 的国家与城市归属地（需路由器联网查询）。"
+
+msgid "Checking SecBox service health..."
+msgstr "正在检测 SecBox 防护状态..."
+
+msgid "SecBox protection is stopped. Click \"Start Service\" above to enable live firewall protection."
+msgstr "SecBox 防护当前未启动，点击右上角「启动服务」即可开启实时防护。"
+
+msgid "SecBox daemon is unreachable. Please check system service status or view Processing Logs."
+msgstr "异常：SecBox 守护进程未响应，请检查系统服务或查看处理日志。"
+
+msgid "Error: failed to initialize nftables firewall rules. Please check configuration and Processing Logs."
+msgstr "错误：防火墙规则表初始化失败，请检查配置并查看处理日志。"
+
+msgid "Error: %s (see Processing Logs for details)."
+msgstr "错误：%s（请查看处理日志了解详情）。"
+
+msgid "Warning: waiting for an active WAN interface connection. Rules will activate automatically once online."
+msgstr "警告：正在等待 WAN 接口联网就绪，连网后将自动激活防护规则。"
+
+msgid "Updating threat feeds and firewall rules in background, please wait..."
+msgstr "警告：正在加载规则或后台更新威胁订阅源，完成后将自动生效。"
+
+msgid "Warning: %s"
+msgstr "警告：%s"
+
+msgid "Warning: protection is active, but no WAN uplink IP was detected yet."
+msgstr "警告：防护已开启，但暂未检测到活动的 WAN 上行地址，请检查网络接口。"
+
+msgid "Warning: both IPv4 and IPv6 protection are unchecked in Settings."
+msgstr "警告：IPv4 与 IPv6 防护均未勾选，请在「设置」中确认启用的协议。"
+
+msgid "Warning: Allowlist-Only mode is enabled with 0 active allowlist rules."
+msgstr "警告：当前处于「仅白名单模式」，但白名单中暂无任何生效条目。"
+
+msgid "SecBox firewall is running normally (%s) — protecting %s with no issues detected."
+msgstr "运行正常：SecBox 防火墙工作状态良好（%s · 正在守护 %s，无异常告警）。"
+
+msgid "WAN"
+msgstr "WAN 接口"
 
 msgid "No traffic has matched any rule list yet."
 msgstr "当前各名单暂未命中流量，产生匹配或启用威胁源后将在此排行。"

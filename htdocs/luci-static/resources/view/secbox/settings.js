@@ -4,42 +4,16 @@
 'require fs';
 'require ui';
 'require uci';
-'require rpc';
 'require form';
 'require tools.widgets as widgets';
-
-const callSecboxReload = rpc.declare({ object: 'luci.secbox', method: 'reload', expect: {} });
-const callSecboxRestart = rpc.declare({ object: 'luci.secbox', method: 'restart', expect: {} });
-const callSecboxStop = rpc.declare({ object: 'luci.secbox', method: 'stop', expect: {} });
 
 if (!document.getElementById('secbox-theme-css')) {
 	document.head.appendChild(E('link', {
 		'id': 'secbox-theme-css',
 		'rel': 'stylesheet',
 		'type': 'text/css',
-		'href': L.resource('view/secbox/custom.css') + '?v=26122'
+		'href': L.resource('view/secbox/custom.css') + '?v=26124'
 	}));
-}
-
-function handleAction(ev) {
-	if (ev === 'restart' || ev === 'reload') {
-		let map = document.querySelector('.cbi-map');
-		return dom.callClassMethod(map, 'save')
-			.then(L.bind(ui.changes.apply, ui.changes))
-			.then(function () {
-				ui.showIndicator('secbox-action', _('Applying configuration & reloading SecBox...'));
-				return (ev === 'restart' ? callSecboxRestart() : callSecboxReload())
-					.then(function () {
-						ui.hideIndicator('secbox-action');
-						ui.addNotification(null, E('p', _('SecBox configuration saved and service %sed successfully.').format(ev)), 'info');
-					})
-					.catch(function (e) {
-						ui.hideIndicator('secbox-action');
-						ui.addNotification(null, E('p', _('Failed to %s SecBox: %s').format(ev, e.message)), 'error');
-					});
-			});
-	}
-	return callSecboxStop();
 }
 
 function addGroupHeader(s, tab, id, title, desc) {
@@ -99,10 +73,12 @@ return view.extend({
 
 		o = s.taboption('general', form.Flag, 'ban_protov4', _('IPv4 Protection'),
 			_('Protect IPv4 WAN traffic.'));
+		o.default = '1';
 		o.rmempty = false;
 
 		o = s.taboption('general', form.Flag, 'ban_protov6', _('IPv6 Protection'),
 			_('Protect IPv6 WAN traffic.'));
+		o.default = '1';
 		o.rmempty = false;
 
 		addGroupHeader(s, 'general', '_grp_net', _('Network Interfaces'),
@@ -166,9 +142,9 @@ return view.extend({
 			_('How long auto-banned IPs remain blocked in RAM before expiring automatically.'));
 		o.value('1h', _('1 hour'));
 		o.value('6h', _('6 hours'));
-		o.value('1d', _('1 day (Recommended)'));
-		o.value('7d', _('7 days'));
-		o.default = '1d';
+		o.value('1d', _('1 day'));
+		o.value('7d', _('7 days (Recommended)'));
+		o.default = '7d';
 		o.create = true;
 		o.optional = true;
 		o.rmempty = true;
@@ -177,9 +153,8 @@ return view.extend({
 			_('Count blocked packets per rule for the Block Statistics page and GeoIP Map.'));
 		o.rmempty = false;
 
-		o = s.taboption('general', form.Flag, 'ban_map', _('Enable GeoIP Map'),
-			_('Show geographic locations of blocked IPs (requires Hit Counters and external map tiles).'));
-		o.depends('ban_nftcount', '1');
+		o = s.taboption('general', form.Flag, 'ban_map', _('Enable Blocklist GeoIP Tags'),
+			_('Show country and city tags for blocked IPs and auto-banned attackers in the Blocklist page.'));
 		o.rmempty = false;
 
 		/* =========================================================
@@ -337,7 +312,16 @@ return view.extend({
 
 		o = s.taboption('alerts', form.DynamicList, 'ban_logterm', _('Watched Log Patterns'),
 			_('Regular expressions matched against system logs to detect failed logins.'));
-		o.default = 'Exit before auth from';
+		o.default = [
+			'luci: failed login',
+			'Bad password attempt for',
+			'Login attempt for nonexistent user',
+			'Exit before auth from',
+			'nginx.*password mismatch',
+			'Failed password for',
+			'error: maximum authentication attempts exceeded',
+			'sshd.*Connection closed by.*\\[preauth\\]'
+		];
 		o.optional = true;
 		o.rmempty = true;
 
@@ -645,23 +629,11 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button cbi-button-apply',
 					'click': ui.createHandlerFn(this, function () {
-						return handleAction('reload');
+						let map = document.querySelector('.cbi-map');
+						return dom.callClassMethod(map, 'save')
+							.then(L.bind(ui.changes.apply, ui.changes));
 					})
-				}, [_('Save & Reload')]),
-				' ',
-				E('button', {
-					'class': 'btn cbi-button cbi-button-save',
-					'click': ui.createHandlerFn(this, function () {
-						return handleAction('restart');
-					})
-				}, [_('Save & Restart')]),
-				' ',
-				E('button', {
-					'class': 'btn cbi-button cbi-button-reset',
-					'click': ui.createHandlerFn(this, function () {
-						return handleAction('stop');
-					})
-				}, [_('Stop')])
+				}, [_('Save & Apply')])
 			]));
 			return node;
 		}.bind(this));
