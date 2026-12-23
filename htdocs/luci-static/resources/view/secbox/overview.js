@@ -16,7 +16,7 @@ if (!document.getElementById('secbox-theme-css')) {
 		'id': 'secbox-theme-css',
 		'rel': 'stylesheet',
 		'type': 'text/css',
-		'href': L.resource('view/secbox/custom.css') + '?v=26123'
+		'href': L.resource('view/secbox/custom.css') + '?v=26124'
 	}));
 }
 
@@ -329,13 +329,13 @@ return view.extend({
 			const allowActive = (info && typeof info.allow_active === 'number') ? info.allow_active : 0;
 			const blockActive = (info && typeof info.block_active === 'number') ? info.block_active : 0;
 
-			setText('allow_count', String(allowCnt));
+			setText('allow_count', String(rawState === 'active' ? allowActive : allowCnt));
 			const allowSubParts = [];
 			if (allowDom > 0) allowSubParts.push(_('%d dynamic').format(allowDom));
 			allowSubParts.push(rawState === 'active' ? _('%d active in firewall').format(allowActive) : _('Not loaded'));
 			setText('allow_sub', allowSubParts.join(' · '));
 
-			setText('block_count', String(blockCnt));
+			setText('block_count', String(rawState === 'active' ? blockActive : blockCnt));
 			const blockSubParts = [];
 			if (blockDom > 0) blockSubParts.push(_('%d dynamic').format(blockDom));
 			blockSubParts.push(rawState === 'active' ? _('%d active in firewall').format(blockActive) : _('Not loaded'));
