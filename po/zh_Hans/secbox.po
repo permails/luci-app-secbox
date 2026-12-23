@@ -1511,7 +1511,7 @@ msgid "Not generated yet"
 msgstr "尚未生成"
 
 msgid "No Set statistics available yet."
-msgstr "暂无集合命中统计数据，请点击“刷新”生成报告。"
+msgstr "暂无命中统计数据，开启防护后将自动实时更新。"
 
 msgid "No Set details available yet."
 msgstr "暂无集合详情数据。"
@@ -2440,8 +2440,8 @@ msgstr "集合名称"
 msgid "Last Updated"
 msgstr "最后更新"
 
-msgid "View active rule counts, blocked traffic totals, IP lookup, and geographic distribution."
-msgstr "实时查看当前生效的规则数量、各类攻击拦截次数、IP 查询及来源地区分布。"
+msgid "View active rule counts and blocked traffic statistics in real time."
+msgstr "实时查看当前生效的规则数量与各类攻击拦截统计。"
 
 msgid "Rule List Name"
 msgstr "名单名称"
