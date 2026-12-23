@@ -1823,7 +1823,7 @@ msgid "Disable SSL certificate checks during feed downloads."
 msgstr "下载订阅源时跳过 SSL 证书校验。"
 
 msgid "Drop packets with spoofed or martian source addresses."
-msgstr "丢弃伪造源地址或非法保留地址的数据包。"
+msgstr "拦截从外网发来、却假冒成内网（如 192.168.x.x）或保留地址的欺骗数据包。"
 
 msgid "E-Mail Notifications"
 msgstr "邮件通知"
@@ -2129,7 +2129,7 @@ msgid "nftables Table, Chain & DoS Safeguards"
 msgstr "nftables 表、链与防 DoS 参数"
 
 msgid "nftables hook priority (lower values execute earlier)."
-msgstr "nftables 挂载优先级（数值越小越先执行）。"
+msgstr "规则生效优先级，数值越小越先于系统普通防火墙执行。"
 
 msgid "reject (Active)"
 msgstr "reject（主动拒绝）"
@@ -2547,3 +2547,57 @@ msgstr "很少命中但占用较多内存的名单"
 
 msgid "Enable Hit Counters in Settings to see how many times each list matched"
 msgstr "如需查看每份名单各自拦截了多少次，请在「设置」中开启拦截计数统计"
+
+msgid "Select external threat blocklists to enforce against malicious IPs."
+msgstr "勾选需要启用的外部威胁情报拦截源，自动拉黑已知恶意 IP。"
+
+msgid "Block entire IP allocations assigned to selected countries or regions."
+msgstr "拦截所选国家或地区分配到的全部公网 IP 地址段。"
+
+msgid "\"memory\" minimizes RAM usage for large IP lists; \"performance\" uses extra RAM for faster matching."
+msgstr "“内存”省 RAM，适合大名单；“性能”占用稍多内存换取更快匹配速度。"
+
+msgid "Number of retries when applying rules to nftables temporarily fails."
+msgstr "向防火墙写入规则临时失败时的自动重试次数。"
+
+msgid "\"drop\" silently discards blocked traffic (recommended); \"reject\" sends an error reply back."
+msgstr "drop 直接静默丢弃黑名单流量（推荐）；reject 会返回拒绝响应。"
+
+msgid "Exempt specific VLAN or bridge interfaces from SecBox forwarding blocks."
+msgstr "跳过拦截检查的指定 VLAN 或网桥接口（多网段环境下使用）。"
+
+msgid "Enforce SecBox blocking rules on traffic forwarded through these VLAN interfaces."
+msgstr "对经过所选 VLAN 接口转发的跨网段流量执行 SecBox 拦截规则。"
+
+msgid "Maximum allowed Ping probes per second from WAN; excess is dropped (0 disables)."
+msgstr "外网每秒允许通过的 Ping 探测包上限，超出即丢弃（设为 0 表示关闭限制）。"
+
+msgid "Maximum new TCP connection requests per second from WAN; excess is dropped (0 disables)."
+msgstr "外网每秒允许新建连接（SYN）请求数上限，防连接耗尽攻击（0 为关闭）。"
+
+msgid "Maximum inbound UDP packets per second from WAN; excess is dropped (0 disables)."
+msgstr "外网每秒允许涌入的 UDP 数据包上限，防宽带被流量泛洪挤占（0 为关闭）。"
+
+msgid "Force selected feeds or lists to filter incoming WAN traffic only."
+msgstr "强制指定名单只用来拦截从外网进入的流量（忽略出站方向）。"
+
+msgid "Force selected feeds or lists to filter outgoing LAN-to-WAN traffic only."
+msgstr "强制指定名单只用来拦截内网设备主动访问外网的流量。"
+
+msgid "Force selected feeds or lists to filter both incoming and outgoing traffic."
+msgstr "强制指定名单对入站和出站两个方向同时生效拦截。"
+
+msgid "Ignore default port limits on selected feeds and block all ports instead."
+msgstr "忽略所选名单默认的仅限部分端口规则，改为全端口全部拦截。"
+
+msgid "Keep selected feeds separate without removing duplicate IPs across sets."
+msgstr "跳过跨名单去重步骤，各名单保持独立完整加载（排查规则命中时可用）。"
+
+msgid "Severity level label recorded in system logs for SecBox firewall drops."
+msgstr "防火墙命中拦截后写入系统日志时使用的告警等级标签。"
+
+msgid "Maximum number of firewall block logs written per second (0 disables)."
+msgstr "每秒最多写入多少条防火墙拦截日志，防止刷屏拖慢系统（0 为不限速）。"
+
+msgid "Maximum burst of consecutive firewall log entries allowed before rate-limiting applies."
+msgstr "触发日志限速前允许连续突发的日志条数。"

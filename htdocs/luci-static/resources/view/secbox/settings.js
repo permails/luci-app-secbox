@@ -200,7 +200,8 @@ return view.extend({
 		}
 
 		if (feeds && Object.keys(feeds).length) {
-			o = s.taboption('feeds', form.MultiValue, 'ban_feed', _('Blocklist Feeds'));
+			o = s.taboption('feeds', form.MultiValue, 'ban_feed', _('Blocklist Feeds'),
+				_('Select external threat blocklists to enforce against malicious IPs.'));
 			for (let feed of Object.keys(feeds)) {
 				let chain = feeds[feed].chain?.trim() || 'in';
 				let descr = feeds[feed].descr?.trim() || '-';
@@ -215,7 +216,8 @@ return view.extend({
 		if (result[2] && result[2].trim() !== '') {
 			countries = result[2].trim().split('\n');
 			if (countries.length) {
-				o = s.taboption('feeds', form.MultiValue, 'ban_country', _('Blocked Countries') + ' (<abbr title="Regional Internet Registries">RIR</abbr>)');
+				o = s.taboption('feeds', form.MultiValue, 'ban_country', _('Blocked Countries') + ' (<abbr title="Regional Internet Registries">RIR</abbr>)',
+					_('Block entire IP allocations assigned to selected countries or regions.'));
 				for (let line of countries) {
 					let parts = line.split('\t');
 					if (parts.length >= 2) {
@@ -474,21 +476,24 @@ return view.extend({
 		o.optional = true;
 		o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_nftpolicy', _('Set Optimization Policy'));
+		o = s.taboption('advanced', form.ListValue, 'ban_nftpolicy', _('Set Optimization Policy'),
+			_('"memory" minimizes RAM usage for large IP lists; "performance" uses extra RAM for faster matching.'));
 		o.value('memory', _('memory'));
 		o.value('performance', _('performance'));
 		o.default = 'memory';
 		o.optional = true;
 		o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_nftretry', _('Set Load Retries'));
+		o = s.taboption('advanced', form.ListValue, 'ban_nftretry', _('Set Load Retries'),
+			_('Number of retries when applying rules to nftables temporarily fails.'));
 		o.value('1'); o.value('3'); o.value('5');
 		o.default = '3';
 		o.create = true;
 		o.optional = true;
 		o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_blockpolicy', _('Inbound Block Action'));
+		o = s.taboption('advanced', form.ListValue, 'ban_blockpolicy', _('Inbound Block Action'),
+			_('"drop" silently discards blocked traffic (recommended); "reject" sends an error reply back.'));
 		o.value('drop', _('drop (Silent)'));
 		o.value('reject', _('reject (Active)'));
 		o.default = 'drop';
@@ -500,10 +505,12 @@ return view.extend({
 		o.placeholder = 'tcp 80 443-445';
 		o.rmempty = true;
 
-		o = s.taboption('advanced', widgets.DeviceSelect, 'ban_vlanallow', _('Allow VLAN Forwards'));
+		o = s.taboption('advanced', widgets.DeviceSelect, 'ban_vlanallow', _('Allow VLAN Forwards'),
+			_('Exempt specific VLAN or bridge interfaces from SecBox forwarding blocks.'));
 		o.multiple = true; o.nocreate = true; o.optional = true; o.rmempty = true;
 
-		o = s.taboption('advanced', widgets.DeviceSelect, 'ban_vlanblock', _('Block VLAN Forwards'));
+		o = s.taboption('advanced', widgets.DeviceSelect, 'ban_vlanblock', _('Block VLAN Forwards'),
+			_('Enforce SecBox blocking rules on traffic forwarded through these VLAN interfaces.'));
 		o.multiple = true; o.nocreate = true; o.optional = true; o.rmempty = true;
 
 		o = s.taboption('advanced', form.Flag, 'ban_bcp38', _('Enable BCP38 Spoof Protection'),
@@ -511,15 +518,18 @@ return view.extend({
 		o.optional = true;
 		o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_icmplimit', _('ICMP DoS Threshold (pps)'));
+		o = s.taboption('advanced', form.ListValue, 'ban_icmplimit', _('ICMP DoS Threshold (pps)'),
+			_('Maximum allowed Ping probes per second from WAN; excess is dropped (0 disables).'));
 		o.value('0', _('0 (Disabled)')); o.value('25'); o.value('50'); o.value('100'); o.value('250'); o.value('500'); o.value('1000');
 		o.default = '25'; o.create = true; o.optional = true; o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_synlimit', _('SYN Flood Threshold (pps)'));
+		o = s.taboption('advanced', form.ListValue, 'ban_synlimit', _('SYN Flood Threshold (pps)'),
+			_('Maximum new TCP connection requests per second from WAN; excess is dropped (0 disables).'));
 		o.value('0', _('0 (Disabled)')); o.value('10'); o.value('50'); o.value('100'); o.value('250'); o.value('500'); o.value('1000');
 		o.default = '10'; o.create = true; o.optional = true; o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_udplimit', _('UDP Flood Threshold (pps)'));
+		o = s.taboption('advanced', form.ListValue, 'ban_udplimit', _('UDP Flood Threshold (pps)'),
+			_('Maximum inbound UDP packets per second from WAN; excess is dropped (0 disables).'));
 		o.value('0', _('0 (Disabled)')); o.value('100'); o.value('250'); o.value('500'); o.value('1000'); o.value('2500'); o.value('5000');
 		o.default = '100'; o.create = true; o.optional = true; o.rmempty = true;
 
@@ -534,11 +544,16 @@ return view.extend({
 				opt.optional = true;
 				opt.rmempty = true;
 			};
-			addFeedOverride('ban_feedin', _('Force Inbound-Only Feeds'));
-			addFeedOverride('ban_feedout', _('Force Outbound-Only Feeds'));
-			addFeedOverride('ban_feedinout', _('Force Bidirectional Feeds'));
-			addFeedOverride('ban_feedreset', _('Reset Feed Port/Proto Filters'));
-			addFeedOverride('ban_feedcomplete', _('Skip Deduplication for Feeds'));
+			addFeedOverride('ban_feedin', _('Force Inbound-Only Feeds'),
+				_('Force selected feeds or lists to filter incoming WAN traffic only.'));
+			addFeedOverride('ban_feedout', _('Force Outbound-Only Feeds'),
+				_('Force selected feeds or lists to filter outgoing LAN-to-WAN traffic only.'));
+			addFeedOverride('ban_feedinout', _('Force Bidirectional Feeds'),
+				_('Force selected feeds or lists to filter both incoming and outgoing traffic.'));
+			addFeedOverride('ban_feedreset', _('Reset Feed Port/Proto Filters'),
+				_('Ignore default port limits on selected feeds and block all ports instead.'));
+			addFeedOverride('ban_feedcomplete', _('Skip Deduplication for Feeds'),
+				_('Keep selected feeds separate without removing duplicate IPs across sets.'));
 		}
 
 		/* --- 4.4 Debug & Remote Logging --- */
@@ -548,7 +563,8 @@ return view.extend({
 			_('Emit detailed diagnostic messages to system log.'));
 		o.rmempty = false;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_nftloglevel', _('NFT Log Level'));
+		o = s.taboption('advanced', form.ListValue, 'ban_nftloglevel', _('NFT Log Level'),
+			_('Severity level label recorded in system logs for SecBox firewall drops.'));
 		['emerg', 'alert', 'crit', 'err', 'warn', 'notice', 'info', 'debug'].forEach(lv => o.value(lv, _(lv)));
 		o.default = 'warn';
 		o.optional = true;
@@ -559,11 +575,13 @@ return view.extend({
 		o.placeholder = '/var/log/messages';
 		o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_logratelimit', _('NFT Log Rate Limit (/s)'));
+		o = s.taboption('advanced', form.ListValue, 'ban_logratelimit', _('NFT Log Rate Limit (/s)'),
+			_('Maximum number of firewall block logs written per second (0 disables).'));
 		o.value('0', _('0 (Disabled)')); o.value('5'); o.value('10'); o.value('25'); o.value('50'); o.value('100');
 		o.default = '10'; o.create = true; o.datatype = 'uinteger'; o.optional = true; o.rmempty = true;
 
-		o = s.taboption('advanced', form.ListValue, 'ban_logburstlimit', _('NFT Log Burst Limit'));
+		o = s.taboption('advanced', form.ListValue, 'ban_logburstlimit', _('NFT Log Burst Limit'),
+			_('Maximum burst of consecutive firewall log entries allowed before rate-limiting applies.'));
 		o.value('1'); o.value('5'); o.value('10'); o.value('25'); o.value('50');
 		o.default = '5'; o.create = true; o.datatype = 'uinteger'; o.optional = true; o.rmempty = true;
 
@@ -607,7 +625,10 @@ return view.extend({
 						pane.appendChild(currentCard);
 						el.remove();
 					} else if (el.classList.contains('cbi-value') && el.querySelector('.secbox-note')) {
-						pane.appendChild(el);
+						let note = el.querySelector('.secbox-note');
+						note.style.cssText = 'margin: 0 !important; width: 100%; box-sizing: border-box;';
+						pane.appendChild(note);
+						el.remove();
 					} else if (currentBody) {
 						let descEl = el.querySelector('.cbi-value-description');
 						if (descEl && descEl.parentNode !== el) {
