@@ -199,7 +199,7 @@
 	border: 1px solid color-mix(in srgb, var(--primary-color-high, #3b82f6) 24%, var(--border-color-medium));
 	border-radius: 8px;
 	background: color-mix(in srgb, var(--primary-color-high, #3b82f6) 7%, var(--background-color-high));
-	font-weight: 400 !important;
+	font-weight: 600 !important;
 	text-shadow: none !important;
 	font-size: 13.5px;
 	color: var(--primary-color-low, var(--text-color-high));
