@@ -350,17 +350,14 @@ return view.extend({
 
 		const hits = hitStats(sum.sets);
 
-		function renderStatRow(label, desc, val, idx, isText, isMono) {
+		function renderStatRow(label, val, idx, isText, isMono) {
 			const hasVal = val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-';
 			const displayNode = isText
 				? (hasVal ? E('span', { 'class': isMono ? 'secbox-mono' : '' }, [String(val)]) : E('span', { 'class': 'secbox-muted' }, [_('Not generated yet')]))
 				: E('span', { 'class': 'secbox-mono' }, [fmtCount(val)]);
 			return E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((idx % 2) ? 2 : 1) }, [
-				E('td', { 'class': 'td cbi-section-table-cell op-col-key', 'style': 'width: 56% !important; text-align: left !important;' }, [
-					E('div', { 'style': 'font-weight: 600;' }, [label]),
-					desc ? E('div', { 'class': 'secbox-muted', 'style': 'font-size: 11.5px; margin-top: 2px;' }, [desc]) : ''
-				]),
-				E('td', { 'class': 'td cbi-section-table-cell op-col-val', 'style': 'width: 44% !important; text-align: left !important; white-space: normal !important; word-break: break-word;' }, [displayNode])
+				E('td', { 'class': 'td cbi-section-table-cell op-col-key', 'style': 'width: 40% !important; text-align: left !important; white-space: nowrap !important;' }, [label]),
+				E('td', { 'class': 'td cbi-section-table-cell op-col-val', 'style': 'width: 60% !important; text-align: left !important; white-space: nowrap !important;' }, [displayNode])
 			]);
 		}
 
@@ -472,16 +469,16 @@ return view.extend({
 				])
 			]),
 
-			/* Panel 2 & 3: Overview & Auto-Added (3 symmetrical rows each with descriptions) */
+			/* Panel 2 & 3: Overview & Auto-Added (clean single-line rows) */
 			E('div', { 'class': 'op-grid-2' }, [
 				E('div', { 'class': 'secbox-panel' }, [
 					E('div', { 'class': 'op-card' }, [
 						E('div', { 'class': 'op-card-header' }, [_('Set Overview')]),
 						E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 							E('table', { 'class': 'table cbi-section-table' }, [
-								renderStatRow(_('Active Rule Lists'), _('Number of security lists currently enabled (allowlist, blocklist, countries, threat feeds).'), sum.sum_sets, 0),
-								renderStatRow(_('Total Rule Entries'), _('Total IP addresses, network ranges, and device MACs enforced right now.'), sum.sum_cntelements, 1),
-								renderStatRow(_('Last Rule Refresh'), _('When protection rules were last loaded, how it started, and time taken.'), fmtTimestamp(sum.timestamp), 2, true, true)
+								renderStatRow(_('Active Rule Lists'), sum.sum_sets, 0),
+								renderStatRow(_('Total Rule Entries'), sum.sum_cntelements, 1),
+								renderStatRow(_('Last Rule Refresh'), fmtTimestamp(sum.timestamp), 2, true, true)
 							])
 						])
 					])
@@ -491,9 +488,9 @@ return view.extend({
 						E('div', { 'class': 'op-card-header' }, [_('Auto-added IPs')]),
 						E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 							E('table', { 'class': 'table cbi-section-table' }, [
-								renderStatRow(_('Auto-added to Allowlist'), _('Router public IPs and trusted domains resolved automatically in RAM.'), sum.autoadd_allow, 0),
-								renderStatRow(_('Auto-added to Blocklist'), _('Attackers temporarily banned in RAM after triggering repeated failures.'), sum.autoadd_block, 1),
-								renderStatRow(_('Auto-Ban Duration'), _('How long auto-banned IPs stay blocked before expiring automatically.'), expiryVal, 2, true, true)
+								renderStatRow(_('Auto-added to Allowlist'), sum.autoadd_allow, 0),
+								renderStatRow(_('Auto-added to Blocklist'), sum.autoadd_block, 1),
+								renderStatRow(_('Auto-Ban Duration'), expiryVal, 2, true, true)
 							])
 						])
 					])
