@@ -529,16 +529,7 @@ return view.extend({
 		}
 		return page;
 	},
-	unload: function () {
-		if (window._banipPoller) {
-			clearInterval(window._banipPoller);
-			window._banipPoller = null;
-		}
-		if (window._banipReportPoller) {
-			clearInterval(window._banipReportPoller);
-			window._banipReportPoller = null;
-		}
-	},
+	unload: function () { },
 	handleSaveApply: null,
 	handleSave: null,
 	handleReset: null

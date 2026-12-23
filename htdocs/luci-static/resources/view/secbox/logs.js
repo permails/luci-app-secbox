@@ -83,11 +83,11 @@ return view.extend({
 				.filter(entry => {
 					const msgLower = (entry.msg || '').toLowerCase();
 					if (mode === 'firewall') {
-						if (!msgLower.includes('secbox/') && !msgLower.includes('banip/')) return false;
+						if (!msgLower.includes('secbox/')) return false;
 					} else if (mode === 'processing') {
-						if (!msgLower.includes('secboxd') && !msgLower.includes('banip-')) return false;
+						if (!msgLower.includes('secboxd')) return false;
 					} else {
-						if (!msgLower.includes('secbox') && !msgLower.includes('banip')) return false;
+						if (!msgLower.includes('secbox')) return false;
 					}
 					if (kw && !msgLower.includes(kw)) return false;
 					return true;

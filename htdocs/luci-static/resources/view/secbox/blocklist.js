@@ -14,11 +14,9 @@ if (!document.getElementById('secbox-theme-css')) {
 	}));
 }
 
-const localFile = '/etc/secbox/secbox.blocklist';
 const callListRules = rpc.declare({ object: 'luci.secbox', method: 'list_rules', params: ['list', 'kind', 'page', 'limit', 'search'], expect: {} });
-const callAddRule = rpc.declare({ object: 'luci.secbox', method: 'add_rule', params: ['list', 'value', 'comment'], expect: {} });
+const callAddRule = rpc.declare({ object: 'luci-secbox', method: 'add_rule', params: ['list', 'value', 'comment'], expect: {} });
 const callDelRule = rpc.declare({ object: 'luci.secbox', method: 'del_rule', params: ['list', 'value'], expect: {} });
-const callReloadLocal = rpc.declare({ object: 'luci.secbox', method: 'reload_local', expect: {} });
 const callRefreshDdns = rpc.declare({ object: 'luci.secbox', method: 'refresh_ddns', expect: {} });
 
 const ipv4Regex = /^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
@@ -33,8 +31,6 @@ function isValidRule(token) {
 }
 
 return view.extend({
-	isRawMode: false,
-	rawContent: '',
 	page: 1,
 	limit: 50,
 	search: '',
@@ -323,11 +319,62 @@ return view.extend({
 			]);
 		}
 
+		function fmtRemaining(sec) {
+			if (sec < 0) return '-';
+			if (sec >= 3600) return Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm';
+			if (sec >= 60) return Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
+			return sec + 's';
+		}
+
+		function renderAutoBlockedSection() {
+			const autoList = Array.isArray(self.data.auto_blocked) ? self.data.auto_blocked : [];
+			if (!autoList.length) return '';
+			const rows = [
+				E('tr', { 'class': 'tr cbi-section-table-titles' }, [
+					E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 45%; text-align: left !important;' }, [_('Address / Subnet / MAC')]),
+					E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 40%; text-align: left !important;' }, [_('Remaining TTL')]),
+					E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 15%; text-align: right !important;' }, [_('Action')])
+				])
+			];
+			autoList.forEach(function (item, idx) {
+				rows.push(E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((idx % 2) ? 2 : 1) }, [
+					E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'text-align: left !important; font-weight: 600;' }, [item.value]),
+					E('td', { 'class': 'td cbi-section-table-cell secbox-muted', 'style': 'text-align: left !important;' }, [fmtRemaining(item.remaining_secs)]),
+					E('td', { 'class': 'td cbi-section-table-cell', 'style': 'text-align: right !important;' }, [
+						E('button', {
+							'class': 'btn cbi-button cbi-button-remove',
+							'click': function () {
+								return callDelRule('blocklist', item.value).then(() => {
+									ui.addNotification(null, E('p', _('Unblocked "%s" from RAM blocklist.').format(item.value)), 'info');
+									return fetchAll(self.page);
+								});
+							}
+						}, [_('Unblock')])
+					])
+				]));
+			});
+			return E('div', { 'class': 'secbox-panel' }, [
+				E('div', { 'class': 'op-card' }, [
+					E('div', { 'class': 'op-card-head-row' }, [
+						E('div', { 'style': 'display: flex; align-items: center; gap: 8px;' }, [
+							E('div', { 'class': 'op-card-header' }, [_('Auto-Blocked IPs (RAM)')]),
+							E('span', { 'class': 'secbox-pill secbox-pill-err' }, [String(autoList.length)])
+						]),
+						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Temporary brute-force bans')])
+					]),
+					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
+						E('table', { 'class': 'table cbi-section-table' }, rows)
+					])
+				])
+			]);
+		}
+
 		function renderContainer() {
 			dom.content(mainContainer, [
 				renderHeaderSection(),
 				renderDdnsSection(),
-				renderStaticGroupSection()
+				renderStaticGroupSection(),
+				renderAutoBlockedSection()
 			]);
 		}
 

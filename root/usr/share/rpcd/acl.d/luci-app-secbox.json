@@ -25,21 +25,12 @@
 				"secbox"
 			],
 			"file": {
-				"/etc/secbox/secbox.allowlist": [
-					"write"
-				],
-				"/etc/secbox/secbox.blocklist": [
-					"write"
-				],
 				"/etc/secbox/secbox.custom.feeds": [
 					"write"
 				]
 			}
 		},
 		"read": {
-			"cgi-io": [
-				"download"
-			],
 			"file": {
 				"/etc/secbox/*": [
 					"read",

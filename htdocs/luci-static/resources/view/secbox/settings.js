@@ -27,14 +27,14 @@ function handleAction(ev) {
 		return dom.callClassMethod(map, 'save')
 			.then(L.bind(ui.changes.apply, ui.changes))
 			.then(function () {
-				ui.showIndicator('banip-action', _('Applying configuration & reloading SecBox...'));
+				ui.showIndicator('secbox-action', _('Applying configuration & reloading SecBox...'));
 				return (ev === 'restart' ? callSecboxRestart() : callSecboxReload())
 					.then(function () {
-						ui.hideIndicator('banip-action');
+						ui.hideIndicator('secbox-action');
 						ui.addNotification(null, E('p', _('SecBox configuration saved and service %sed successfully.').format(ev)), 'info');
 					})
 					.catch(function (e) {
-						ui.hideIndicator('banip-action');
+						ui.hideIndicator('secbox-action');
 						ui.addNotification(null, E('p', _('Failed to %s SecBox: %s').format(ev, e.message)), 'error');
 					});
 			});
@@ -260,6 +260,23 @@ return view.extend({
 		o.optional = true;
 		o.rmempty = true;
 
+		o = s.taboption('feeds', form.ListValue, 'ban_feed_interval', _('Feed Auto-Refresh Interval'),
+			_('How often SecBox re-downloads selected threat feeds, GeoIP countries, and ASNs into RAM.'));
+		o.value('0', _('Disabled'));
+		o.value('3600', _('Every 1 hour'));
+		o.value('21600', _('Every 6 hours'));
+		o.value('43200', _('Every 12 hours'));
+		o.value('86400', _('Every 24 hours'));
+		o.default = '0';
+		o.optional = true;
+		o.rmempty = true;
+
+		o = s.taboption('feeds', form.Value, 'ban_authkey', _('Feed Auth Key'),
+			_('Optional API key replacing {authkey} in ThreatFox or URLhaus feed URLs.'));
+		o.password = true;
+		o.optional = true;
+		o.rmempty = true;
+
 		addGroupHeader(s, 'feeds', '_grp_learn', _('Automatic Allow/Block Behavior'),
 			_('Control how SecBox automatically handles local uplinks and suspicious IPs.'));
 
@@ -424,42 +441,13 @@ return view.extend({
 		o.datatype = 'range(1,300)';
 		o.rmempty = true;
 
-		/* --- 4.2 Performance & Directories --- */
-		addGroupHeader(s, 'advanced', '_grp_adv_perf', _('System Resources & Directories'));
-
-		o = s.taboption('advanced', form.ListValue, 'ban_nicelimit', _('Process Nice Level'),
-			_('CPU scheduling priority for SecBox background tasks.'));
-		o.value('-20', _('-20 (Highest)'));
-		o.value('-10', _('-10 (High)'));
-		o.value('0', _('0 (Normal)'));
-		o.value('10', _('10 (Low)'));
-		o.value('19', _('19 (Lowest)'));
-		o.default = '0';
-		o.optional = true;
-		o.rmempty = true;
-
-		o = s.taboption('advanced', form.ListValue, 'ban_filelimit', _('Max Open Files'),
-			_('Maximum file descriptors for handling large split sets.'));
-		o.value('512'); o.value('1024'); o.value('2048'); o.value('4096');
-		o.default = '1024';
-		o.create = true;
-		o.datatype = 'uinteger';
-		o.optional = true;
-		o.rmempty = true;
-
-		o = s.taboption('advanced', form.ListValue, 'ban_cores', _('Worker CPU Cores'),
-			_('Limit CPU cores used during feed processing to save RAM.'));
-		o.value('1'); o.value('2'); o.value('4'); o.value('8'); o.value('16');
-		o.placeholder = _('-- auto --');
-		o.create = true;
-		o.datatype = 'uinteger';
-		o.optional = true;
-		o.rmempty = true;
+		/* --- 4.2 Cache & Set Splitting --- */
+		addGroupHeader(s, 'advanced', '_grp_adv_perf', _('Memory Cache & Set Optimization'));
 
 		o = s.taboption('advanced', form.ListValue, 'ban_splitsize', _('Set Split Size'),
-			_('Split external sets every N members to reduce peak RAM usage.'));
+			_('Batch size when loading large external IP sets into nftables.'));
 		o.value('0', _('Disabled'));
-		o.value('512'); o.value('1024'); o.value('2048'); o.value('4096'); o.value('8192');
+		o.value('512'); o.value('1024'); o.value('2048');
 		o.default = '0';
 		o.create = true;
 		o.datatype = 'uinteger';
@@ -470,20 +458,9 @@ return view.extend({
 			_('Remove duplicate IP entries across active sets.'));
 		o.rmempty = false;
 
-		o = s.taboption('advanced', form.Value, 'ban_basedir', _('Base Working Directory'));
+		o = s.taboption('advanced', form.Value, 'ban_basedir', _('Base Cache Directory'),
+			_('RAM directory for feed cache (/tmp, /var, or /mnt).'));
 		o.placeholder = '/tmp';
-		o.rmempty = true;
-
-		o = s.taboption('advanced', form.Value, 'ban_backupdir', _('Backup Directory'));
-		o.placeholder = '/tmp/banIP-backup';
-		o.rmempty = true;
-
-		o = s.taboption('advanced', form.Value, 'ban_reportdir', _('Report Directory'));
-		o.placeholder = '/tmp/banIP-report';
-		o.rmempty = true;
-
-		o = s.taboption('advanced', form.Value, 'ban_errordir', _('Error Directory'));
-		o.placeholder = '/tmp/banIP-error';
 		o.rmempty = true;
 
 		/* --- 4.3 nftables Table/Chain Internals --- */
@@ -589,14 +566,6 @@ return view.extend({
 		o = s.taboption('advanced', form.ListValue, 'ban_logburstlimit', _('NFT Log Burst Limit'));
 		o.value('1'); o.value('5'); o.value('10'); o.value('25'); o.value('50');
 		o.default = '5'; o.create = true; o.datatype = 'uinteger'; o.optional = true; o.rmempty = true;
-
-		o = s.taboption('advanced', form.Flag, 'ban_remotelog', _('Enable Remote Log Receiver'));
-		o.optional = true; o.rmempty = true;
-
-		o = s.taboption('advanced', form.Value, 'ban_remotetoken', _('Remote Log Token'));
-		o.depends('ban_remotelog', '1');
-		o.password = true;
-		o.rmempty = true;
 
 		return m.render().then(function (node) {
 			node.classList.add('secbox-view', 'secbox-settings-cards');

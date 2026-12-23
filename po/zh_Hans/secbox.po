@@ -2385,3 +2385,51 @@ msgstr "已将域名 \"%s\" 添加到白名单。"
 
 msgid "Added domain \"%s\" to blocklist."
 msgstr "已将域名 \"%s\" 添加到黑名单。"
+
+msgid "Feed Auto-Refresh Interval"
+msgstr "订阅源自动刷新周期"
+
+msgid "How often SecBox re-downloads selected threat feeds, GeoIP countries, and ASNs into RAM."
+msgstr "定期将威胁订阅源、国家/地区与 ASN 列表重新拉取到内存缓存的时间间隔。"
+
+msgid "Every 6 hours"
+msgstr "每 6 小时"
+
+msgid "Every 12 hours"
+msgstr "每 12 小时"
+
+msgid "Every 24 hours"
+msgstr "每 24 小时"
+
+msgid "Feed Auth Key"
+msgstr "订阅源认证密钥 (Auth Key)"
+
+msgid "Optional API key replacing {authkey} in ThreatFox or URLhaus feed URLs."
+msgstr "可选 API 密钥，用于替换 ThreatFox 或 URLhaus 订阅 URL 中的 {authkey} 占位符。"
+
+msgid "Memory Cache & Set Optimization"
+msgstr "内存缓存与集合优化"
+
+msgid "Batch size when loading large external IP sets into nftables."
+msgstr "将大型外部 IP 列表分批写入 nftables 时的单批条目数。"
+
+msgid "Base Cache Directory"
+msgstr "缓存基准目录"
+
+msgid "RAM directory for feed cache (/tmp, /var, or /mnt)."
+msgstr "用于存放订阅源缓存的目录（建议保持 /tmp 内存目录）。"
+
+msgid "Auto-Blocked IPs (RAM)"
+msgstr "自动封禁 IP（内存）"
+
+msgid "Temporary brute-force bans"
+msgstr "防爆破临时封禁，到期自动释放"
+
+msgid "Remaining TTL"
+msgstr "剩余封禁时间"
+
+msgid "Unblock"
+msgstr "解封"
+
+msgid "Unblocked \"%s\" from RAM blocklist."
+msgstr "已将 \"%s\" 从内存自动封禁列表解封。"

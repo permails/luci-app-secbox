@@ -14,18 +14,14 @@ if (!document.getElementById('secbox-theme-css')) {
 	}));
 }
 
-const localFile = '/etc/secbox/secbox.allowlist';
 const callListRules = rpc.declare({ object: 'luci.secbox', method: 'list_rules', params: ['list', 'kind', 'page', 'limit', 'search'], expect: {} });
 const callAddRule = rpc.declare({ object: 'luci.secbox', method: 'add_rule', params: ['list', 'value', 'comment'], expect: {} });
 const callDelRule = rpc.declare({ object: 'luci.secbox', method: 'del_rule', params: ['list', 'value'], expect: {} });
-const callReloadLocal = rpc.declare({ object: 'luci.secbox', method: 'reload_local', expect: {} });
 const callRefreshDdns = rpc.declare({ object: 'luci.secbox', method: 'refresh_ddns', expect: {} });
 
 const domainRegex = /^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
 
 return view.extend({
-	isRawMode: false,
-	rawContent: '',
 	page: 1,
 	limit: 50,
 	search: '',

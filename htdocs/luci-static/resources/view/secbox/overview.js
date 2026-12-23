@@ -44,7 +44,7 @@ function showInlineNotice(type, message) {
 
 function handleToggleService(enable, onDone) {
 	const title = enable ? _('Enabling and starting SecBox service...') : _('Stopping and disabling SecBox service...');
-	ui.showIndicator('banip-action', title);
+	ui.showIndicator('secbox-action', title);
 	return uci.load('secbox').then(function () {
 		uci.set('secbox', 'global', 'ban_enabled', enable ? '1' : '0');
 		return uci.save();
@@ -53,7 +53,7 @@ function handleToggleService(enable, onDone) {
 	}).then(function () {
 		return enable ? callSecboxStart() : callSecboxStop();
 	}).then(function (res) {
-		ui.hideIndicator('banip-action');
+		ui.hideIndicator('secbox-action');
 		if (!enable) {
 			showInlineNotice('info', _('SecBox service stopped and disabled.'));
 		} else if (res && res.status === 'waiting_wan') {
@@ -65,7 +65,7 @@ function handleToggleService(enable, onDone) {
 			return onDone();
 		}
 	}).catch(function (e) {
-		ui.hideIndicator('banip-action');
+		ui.hideIndicator('secbox-action');
 		showInlineNotice('err', _('Failed to update service status: %s').format(e.message));
 	});
 }
@@ -496,15 +496,15 @@ return view.extend({
 							'type': 'button',
 							'class': 'btn cbi-button cbi-button-neutral',
 							'click': ui.createHandlerFn(this, function () {
-								ui.showIndicator('banip-action', _('Reloading local rules...'));
+								ui.showIndicator('secbox-action', _('Reloading local rules...'));
 								return callSecboxReload()
 									.then(L.bind(function () {
-										ui.hideIndicator('banip-action');
+										ui.hideIndicator('secbox-action');
 										showInlineNotice('ok', _('SecBox rules reloaded.'));
 										return this._pollFn ? this._pollFn() : null;
 									}, this))
 									.catch(function (e) {
-										ui.hideIndicator('banip-action');
+										ui.hideIndicator('secbox-action');
 										showInlineNotice('err', _('Failed to reload rules: %s').format(e.message));
 									});
 							})
