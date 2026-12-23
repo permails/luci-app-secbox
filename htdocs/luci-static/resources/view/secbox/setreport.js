@@ -309,12 +309,12 @@ return view.extend({
 		const rowSets = [];
 		const tblSets = E('table', { 'class': 'table cbi-section-table', 'id': 'sets', 'style': 'table-layout: fixed; width: 100%;' }, [
 			E('tr', { 'class': 'tr cbi-section-table-titles' }, [
-				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 18%; text-align: left !important;' }, [_('Set Name')]),
-				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 10%; text-align: left !important;' }, [_('Count')]),
-				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Inbound (packets)')]),
-				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Outbound (packets)')]),
+				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 18%; text-align: left !important;' }, [_('Rule List Name')]),
+				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 10%; text-align: left !important;' }, [_('Entries')]),
+				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Inbound Hits')]),
+				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Outbound Hits')]),
 				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Port / Protocol')]),
-				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 36%; text-align: left !important;' }, [_('Elements (max. 50)')])
+				E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 36%; text-align: left !important;' }, [_('Sample Entries (max. 50)')])
 			])
 		]);
 
@@ -382,8 +382,8 @@ return view.extend({
 					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 						E('table', { 'class': 'table cbi-section-table', 'style': 'table-layout: fixed; width: 100%;' }, [
 							E('tr', { 'class': 'tr cbi-section-table-titles' }, [
-								E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 50% !important; text-align: left !important;' }, [_('Set Name')]),
-								E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 25% !important; text-align: left !important;' }, [_('Elements')]),
+								E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 50% !important; text-align: left !important;' }, [_('Rule List Name')]),
+								E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 25% !important; text-align: left !important;' }, [_('Entries')]),
 								E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 25% !important; text-align: left !important;' }, [_('Hits')])
 							]),
 							E('tbody', {}, rows.length ? rows : [
@@ -400,12 +400,12 @@ return view.extend({
 		}
 
 		const blockMetrics = [
-			[_('syn-flood'), sum.sum_synflood, _('Abnormal TCP SYN scan / half-open flood packets exceeding threshold.')],
-			[_('udp-flood'), sum.sum_udpflood, _('High-rate UDP flood packets dropped by WAN ingress rate limit.')],
-			[_('icmp-flood'), sum.sum_icmpflood, _('Excessive Ping / ICMPv6 echo probes dropped over rate limit.')],
-			[_('invalid ct'), sum.sum_ctinvalid, _('Malformed packets failing conntrack state validation.')],
-			[_('invalid tcp'), sum.sum_tcpinvalid, _('Illegal TCP flag combinations such as XMAS or SYN+FIN scans.')],
-			[_('bcp38'), sum.sum_bcp38, _('Spoofed private/martian source packets blocked at WAN ingress.')]
+			[_('Connection Flood (SYN)'), sum.sum_synflood, _('Stops sudden bursts of fake connection requests meant to exhaust router memory or freeze your network.')],
+			[_('UDP Traffic Flood'), sum.sum_udpflood, _('Drops massive bursts of junk external UDP traffic that try to clog your internet bandwidth.')],
+			[_('Excessive Ping (ICMP)'), sum.sum_icmpflood, _('Limits repeated external Ping probes used to check if your router is online or slow it down.')],
+			[_('Stray Unknown Packets'), sum.sum_ctinvalid, _('Drops orphan packets that do not belong to any real connection, saving CPU and reducing attack surface.')],
+			[_('Malformed Control Packets'), sum.sum_tcpinvalid, _('Blocks corrupted or impossible packet patterns used by attackers to probe ports or bypass firewalls.')],
+			[_('Fake Local-IP Packets (BCP38)'), sum.sum_bcp38, _('Stops packets arriving from the internet that pretend to come from your home LAN or reserved addresses.')]
 		];
 
 		const style = E('style', { 'type': 'text/css' }, [
@@ -451,7 +451,7 @@ return view.extend({
 					E('div', {}, [
 						E('h2', { 'name': 'content', 'style': 'margin-top: 0; margin-bottom: 6px;' }, [_('SecBox Set Reporting')]),
 						E('div', { 'class': 'cbi-map-descr', 'style': 'margin-bottom: 0;' }, [
-							_('Inspect live nftables Set counts, hit statistics, element lookup, and GeoIP distribution.')
+							_('View active rule counts, blocked traffic totals, IP lookup, and geographic distribution.')
 						])
 					]),
 					E('div', { 'style': 'display: flex; align-items: center; gap: 8px; flex-wrap: wrap;' }, [
@@ -479,9 +479,9 @@ return view.extend({
 						E('div', { 'class': 'op-card-header' }, [_('Set Overview')]),
 						E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 							E('table', { 'class': 'table cbi-section-table' }, [
-								renderStatRow(_('Sets'), _('Active nftables Sets loaded in kernel table.'), sum.sum_sets, 0),
-								renderStatRow(_('Elements'), _('Total IP, CIDR, and MAC rules across all Sets.'), sum.sum_cntelements, 1),
-								renderStatRow(_('Last Updated'), _('Latest ruleset build time, trigger mode, and cost.'), fmtTimestamp(sum.timestamp), 2, true, true)
+								renderStatRow(_('Active Rule Lists'), _('Number of security lists currently enabled (allowlist, blocklist, countries, threat feeds).'), sum.sum_sets, 0),
+								renderStatRow(_('Total Rule Entries'), _('Total IP addresses, network ranges, and device MACs enforced right now.'), sum.sum_cntelements, 1),
+								renderStatRow(_('Last Rule Refresh'), _('When protection rules were last loaded, how it started, and time taken.'), fmtTimestamp(sum.timestamp), 2, true, true)
 							])
 						])
 					])
@@ -491,9 +491,9 @@ return view.extend({
 						E('div', { 'class': 'op-card-header' }, [_('Auto-added IPs')]),
 						E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 							E('table', { 'class': 'table cbi-section-table' }, [
-								renderStatRow(_('Auto-added to Allowlist'), _('WAN uplinks and resolved domains trusted in RAM.'), sum.autoadd_allow, 0),
-								renderStatRow(_('Auto-added to Blocklist'), _('Attackers auto-banned by log monitor in RAM.'), sum.autoadd_block, 1),
-								renderStatRow(_('Auto-Ban Duration'), _('Kernel timeout (TTL) before temporary bans expire.'), expiryVal, 2, true, true)
+								renderStatRow(_('Auto-added to Allowlist'), _('Router public IPs and trusted domains resolved automatically in RAM.'), sum.autoadd_allow, 0),
+								renderStatRow(_('Auto-added to Blocklist'), _('Attackers temporarily banned in RAM after triggering repeated failures.'), sum.autoadd_block, 1),
+								renderStatRow(_('Auto-Ban Duration'), _('How long auto-banned IPs stay blocked before expiring automatically.'), expiryVal, 2, true, true)
 							])
 						])
 					])
@@ -505,15 +505,15 @@ return view.extend({
 				E('div', { 'class': 'op-card' }, [
 					E('div', { 'class': 'op-card-head-row' }, [
 						E('div', { 'class': 'op-card-header' }, [_('Blocked Packets')]),
-						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Kernel packet counters by defense safeguard')])
+						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Total suspicious packets stopped since protection started')])
 					]),
 					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 						E('table', { 'class': 'table cbi-section-table', 'style': 'table-layout: fixed; width: 100%;' }, [
 							E('thead', {}, [
 								E('tr', { 'class': 'tr cbi-section-table-titles' }, [
-									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 18%; text-align: left !important;' }, [_('Safeguard')]),
-									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 16%; text-align: left !important;' }, [_('Dropped Packets')]),
-									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 66%; text-align: left !important;' }, [_('Meaning & Role')])
+									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 24%; text-align: left !important;' }, [_('Defense Type')]),
+									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 14%; text-align: left !important;' }, [_('Blocked Count')]),
+									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 62%; text-align: left !important;' }, [_('Protection & Purpose')])
 								])
 							]),
 							E('tbody', {}, blockMetrics.map(function (m, idx) {
@@ -530,8 +530,8 @@ return view.extend({
 
 			/* Panel 5 & 6: Top & Worst Sets side-by-side */
 			E('div', { 'class': 'op-grid-2' }, [
-				renderTopPanel(_('Top Sets (Most Hits)'), _('Ranked by inbound + outbound hits'), hits.hits),
-				renderTopPanel(_('Worst Sets (Least Hits)'), _('Zero-hit or oversized Sets'), hits.worst)
+				renderTopPanel(_('Top Sets (Most Hits)'), _('Most frequently triggered rule lists'), hits.hits),
+				renderTopPanel(_('Worst Sets (Least Hits)'), _('Rarely hit lists occupying extra memory'), hits.worst)
 			]),
 
 			/* Panel 7: Set Details */
@@ -539,7 +539,7 @@ return view.extend({
 				E('div', { 'class': 'op-card' }, [
 					E('div', { 'class': 'op-card-head-row' }, [
 						E('div', { 'class': 'op-card-header' }, [_('Set details')]),
-						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Enable Hit Counters in Settings to track packet hits per Set')])
+						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Enable Hit Counters in Settings to see how many times each list matched')])
 					]),
 					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow-x: auto;' }, [
 						tblSets

@@ -665,7 +665,7 @@ msgid "Set Split Size"
 msgstr "设置分割尺寸"
 
 msgid "Set details"
-msgstr "集详情"
+msgstr "各名单详情"
 
 msgid "Set the NFT chain priority within the SecBox table, lower values means higher priority."
 msgstr "设置 SecBox 表格中的 NFT 链优先级，较低的值表示较高的优先级。"
@@ -1325,7 +1325,7 @@ msgid "Blocked Packets & Auto-added IPs"
 msgstr "攻击拦截与自动添加"
 
 msgid "Top Sets (Most Hits)"
-msgstr "命中最多集合"
+msgstr "命中最多名单"
 
 msgid "Auto-added to Allowlist"
 msgstr "自动添加至白名单"
@@ -1337,7 +1337,7 @@ msgid "Hits"
 msgstr "命中数"
 
 msgid "Worst Sets (Least Hits)"
-msgstr "最少命中集合"
+msgstr "最少命中名单"
 
 msgid "Elements"
 msgstr "规则条目"
@@ -2345,19 +2345,19 @@ msgid "Syslog severity level and token-bucket rate limit for firewall logs, prev
 msgstr "记录防火墙拦截事件的 syslog 等级与令牌桶写入限速，防止高频扫描刷屏占满系统日志缓冲区。"
 
 msgid "memory saves RAM for large sets; performance prioritizes lookup speed."
-msgstr "memory 省内存适配大名单，performance 重查找吞吐。"
+msgstr "memory 省内存适合大名单，performance 优先提升匹配速度。"
 
 msgid "Lower runs first; filters before fw4 to save conntrack overhead."
-msgstr "数值越小越先执行；先于 fw4 拦截，降低 conntrack 开销。"
+msgstr "数值越小越先执行；比系统自带防火墙更早拦截恶意流量，减少路由器负担。"
 
 msgid "In-memory TTL for auto-banned IPs; expires cleanly without flash wear."
-msgstr "自动封禁 IP 的内存 TTL 寿命，到期清除不写闪存。"
+msgstr "自动封禁 IP 在内存中的有效时长，到期自动解封，不写入也不损耗闪存。"
 
 msgid "WAN inbound packet-rate caps per second (0 disables)."
-msgstr "外网每秒异常包速率上限（0 为关闭），防扫描与泛洪。"
+msgstr "每秒允许外网异常冲击包通过的上限，超出即拦截（设为 0 表示不限制）。"
 
 msgid "Syslog level and rate cap to prevent log buffer flooding."
-msgstr "拦截日志等级与限速，防止高频扫描刷爆系统日志。"
+msgstr "防火墙拦截日志的记录级别与写入频率上限，防止攻击时日志刷屏拖慢系统。"
 
 msgid "Domains & DDNS"
 msgstr "域名与 DDNS"
@@ -2440,14 +2440,23 @@ msgstr "集合名称"
 msgid "Last Updated"
 msgstr "最后更新"
 
-msgid "Inspect live nftables Set counts, hit statistics, element lookup, and GeoIP distribution."
-msgstr "实时查看 nftables IP 集合条目数、拦截命中统计、条目检索及 GeoIP 分布。"
+msgid "View active rule counts, blocked traffic totals, IP lookup, and geographic distribution."
+msgstr "实时查看当前生效的规则数量、各类攻击拦截次数、IP 查询及来源地区分布。"
 
-msgid "Inbound (packets)"
-msgstr "传入（数据包）"
+msgid "Rule List Name"
+msgstr "名单名称"
 
-msgid "Outbound (packets)"
-msgstr "传出（数据包）"
+msgid "Entries"
+msgstr "规则条数"
+
+msgid "Inbound Hits"
+msgstr "入站拦截（次）"
+
+msgid "Outbound Hits"
+msgstr "出站拦截（次）"
+
+msgid "Sample Entries (max. 50)"
+msgstr "包含内容预览（最多 50 条）"
 
 msgid "Port / Protocol"
 msgstr "端口 / 协议"
@@ -2455,59 +2464,86 @@ msgstr "端口 / 协议"
 msgid "Total"
 msgstr "合计"
 
-msgid "Active nftables Sets loaded in kernel table."
-msgstr "内核表 inet secbox 中当前已建立的规则集合总数"
+msgid "Active Rule Lists"
+msgstr "启用名单数"
 
-msgid "Total IP, CIDR, and MAC rules across all Sets."
-msgstr "所有集合中加载的 IP、网段与 MAC 规则条目总数"
+msgid "Number of security lists currently enabled (allowlist, blocklist, countries, threat feeds)."
+msgstr "当前已开启的安全防护名单数量（如黑白名单、国家/地区、威胁库等）"
 
-msgid "Latest ruleset build time, trigger mode, and cost."
-msgstr "最近一次规则下发时间、触发方式与加载耗时"
+msgid "Total Rule Entries"
+msgstr "生效规则总数"
 
-msgid "WAN uplinks and resolved domains trusted in RAM."
-msgstr "内存中自动放行的 WAN 上行地址及解析域名 IP 数"
+msgid "Total IP addresses, network ranges, and device MACs enforced right now."
+msgstr "所有名单中当前生效的 IP、网段与设备 MAC 地址总条数"
 
-msgid "Attackers auto-banned by log monitor in RAM."
-msgstr "触发日志防爆破被自动拉黑的攻击源 IP 数"
+msgid "Last Rule Refresh"
+msgstr "上次规则更新"
 
-msgid "Kernel timeout (TTL) before temporary bans expire."
-msgstr "自动封禁 IP 在内存集合中的存活时间，到期自动解除"
+msgid "When protection rules were last loaded, how it started, and time taken."
+msgstr "最近一次更新并生效防护规则的时间、触发原因与耗时"
 
-msgid "Kernel packet counters by defense safeguard"
-msgstr "内核各安全防御机制累计丢弃的数据包数"
+msgid "Router public IPs and trusted domains resolved automatically in RAM."
+msgstr "系统自动识别并放行的本机公网 IP，以及白名单域名解析出的地址"
 
-msgid "Safeguard"
-msgstr "防御项"
+msgid "Attackers temporarily banned in RAM after triggering repeated failures."
+msgstr "因多次暴力破解或高频异常试探，被系统自动临时封禁的攻击者 IP"
 
-msgid "Dropped Packets"
-msgstr "拦截包数"
+msgid "How long auto-banned IPs stay blocked before expiring automatically."
+msgstr "自动拉黑的攻击者 IP 会被封禁多久，到期后自动解除封禁"
 
-msgid "Meaning & Role"
-msgstr "参数含义与防御作用"
+msgid "Total suspicious packets stopped since protection started"
+msgstr "开启防护后，按异常类型累计帮您挡掉的攻击流量次数"
 
-msgid "Abnormal TCP SYN scan / half-open flood packets exceeding threshold."
-msgstr "超过限流阈值被丢弃的异常 TCP SYN 扫描与半连接泛洪报文"
+msgid "Defense Type"
+msgstr "拦截类型"
 
-msgid "High-rate UDP flood packets dropped by WAN ingress rate limit."
-msgstr "外网入站超过限流速率被丢弃的高频 UDP 泛洪或反射流量"
+msgid "Blocked Count"
+msgstr "已拦截次数"
 
-msgid "Excessive Ping / ICMPv6 echo probes dropped over rate limit."
-msgstr "超过限流阈值被丢弃的高频 Ping / ICMPv6 探测报文"
+msgid "Protection & Purpose"
+msgstr "拦截原因与作用"
 
-msgid "Malformed packets failing conntrack state validation."
-msgstr "未通过连接追踪（conntrack）状态校验的无效孤立数据包"
+msgid "Connection Flood (SYN)"
+msgstr "高频建连攻击 (SYN 洪水)"
 
-msgid "Illegal TCP flag combinations such as XMAS or SYN+FIN scans."
-msgstr "非法 TCP 标志位组合报文（如全标志置位扫描或 SYN+FIN 畸形包）"
+msgid "Stops sudden bursts of fake connection requests meant to exhaust router memory or freeze your network."
+msgstr "短时间内发来大量假连接请求，企图占满路由器连接数导致卡顿甚至断网的攻击"
 
-msgid "Spoofed private/martian source packets blocked at WAN ingress."
-msgstr "外网入口处拦截的伪造私网、保留或火星源地址（Spoofed IP）报文"
+msgid "UDP Traffic Flood"
+msgstr "UDP 流量泛洪"
 
-msgid "Ranked by inbound + outbound hits"
-msgstr "按入站 + 出站总命中次数降序排列"
+msgid "Drops massive bursts of junk external UDP traffic that try to clog your internet bandwidth."
+msgstr "外网短时间涌入大量无用垃圾流量，企图挤占宽带带宽、拖慢网速的攻击"
 
-msgid "Zero-hit or oversized Sets"
-msgstr "零命中或体积较大的冗余集合参考"
+msgid "Excessive Ping (ICMP)"
+msgstr "高频 Ping 探测"
 
-msgid "Enable Hit Counters in Settings to track packet hits per Set"
-msgstr "开启设置中的「启用拦截计数统计」可记录各集合命中包数"
+msgid "Limits repeated external Ping probes used to check if your router is online or slow it down."
+msgstr "外部频繁发来探测包试探网络是否在线，或借此消耗路由器性能的行为"
+
+msgid "Stray Unknown Packets"
+msgstr "来路不明的数据包"
+
+msgid "Drops orphan packets that do not belong to any real connection, saving CPU and reducing attack surface."
+msgstr "不属于任何正常上网会话的“黑包”，直接丢弃，既更安全又省路由器资源"
+
+msgid "Malformed Control Packets"
+msgstr "格式异常的畸形包"
+
+msgid "Blocks corrupted or impossible packet patterns used by attackers to probe ports or bypass firewalls."
+msgstr "正常上网软件绝不会发出的异常报文，通常是黑客用来探测漏洞或试探防火墙的"
+
+msgid "Fake Local-IP Packets (BCP38)"
+msgstr "假冒内网地址包 (BCP38)"
+
+msgid "Stops packets arriving from the internet that pretend to come from your home LAN or reserved addresses."
+msgstr "明明来自外网，却伪装成家里内网（如 192.168.x.x）或虚假保留地址的欺骗流量，直接拦截"
+
+msgid "Most frequently triggered rule lists"
+msgstr "最常触发拦截或放行的名单"
+
+msgid "Rarely hit lists occupying extra memory"
+msgstr "很少命中但占用较多内存的名单"
+
+msgid "Enable Hit Counters in Settings to see how many times each list matched"
+msgstr "如需查看每份名单各自拦截了多少次，请在「设置」中开启拦截计数统计"
