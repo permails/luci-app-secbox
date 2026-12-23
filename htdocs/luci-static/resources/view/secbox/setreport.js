@@ -81,7 +81,7 @@ function renderStatRow(label, val, idx, isText, isMono) {
 		? (hasVal ? E('span', { 'class': isMono ? 'secbox-mono' : '' }, [String(val)]) : E('span', { 'class': 'secbox-muted' }, [_('Not generated yet')]))
 		: E('span', { 'class': 'secbox-mono' }, [fmtCount(val)]);
 	return E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((idx % 2) ? 2 : 1) }, [
-		E('td', { 'class': 'td cbi-section-table-cell op-col-key', 'style': 'width: 40% !important; text-align: left !important; white-space: nowrap !important;' }, [label]),
+		E('td', { 'class': 'td cbi-section-table-cell op-col-key', 'style': 'width: 40% !important; font-weight: 600; text-align: left !important; white-space: nowrap !important;' }, [label]),
 		E('td', { 'class': 'td cbi-section-table-cell op-col-val', 'style': 'width: 60% !important; text-align: left !important; white-space: nowrap !important;' }, [displayNode])
 	]);
 }
