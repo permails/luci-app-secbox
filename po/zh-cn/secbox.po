@@ -2601,3 +2601,6 @@ msgstr "每秒最多写入多少条防火墙拦截日志，防止刷屏拖慢系
 
 msgid "Maximum burst of consecutive firewall log entries allowed before rate-limiting applies."
 msgstr "触发日志限速前允许连续突发的日志条数。"
+
+msgid "Not Started"
+msgstr "未启动"

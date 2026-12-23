@@ -411,11 +411,17 @@ return view.extend({
 
 			// System Info (Left Card: Model, CPU Usage, Memory Usage, secboxd CPU/Memory)
 			const m = info?.metrics || null;
+			const serviceActive = (isRunning || waitingForWan);
+			const serviceNode = m
+				? (serviceActive
+					? E('span', { 'class': 'secbox-pill secbox-pill-info secbox-mono' }, [`CPU ${m.proc_cpu_pct}% · ${_('RAM')} ${m.proc_mem_mb} MB`])
+					: E('span', { 'class': 'secbox-pill secbox-pill-muted' }, [_('Not Started')]))
+				: E('span', { 'class': 'secbox-muted' }, ['-']);
 			const sysOrdered = m ? [
 				[_('Device Model'), E('strong', {}, [m.model || '-'])],
 				[_('CPU Usage'), E('span', { 'class': 'secbox-mono' }, [`${m.cpu_pct}% (${m.cores} ${_('Cores')})`])],
 				[_('Memory Usage'), E('span', { 'class': 'secbox-mono' }, [`${m.mem_pct}% (${m.mem_used_mb} / ${m.mem_total_mb} MB)`])],
-				[_('SecBox Service'), E('span', { 'class': 'secbox-pill secbox-pill-info secbox-mono' }, [`CPU ${m.proc_cpu_pct}% · ${_('RAM')} ${m.proc_mem_mb} MB`])]
+				[_('SecBox Service'), serviceNode]
 			] : [
 				[_('Device Model'), E('span', { 'class': 'secbox-muted' }, [_('Not detected')])],
 				[_('CPU Usage'), E('span', { 'class': 'secbox-muted' }, ['-'])],
