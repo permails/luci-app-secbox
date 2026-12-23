@@ -150,10 +150,10 @@ return view.extend({
 					E('textarea', {
 						'id': 'logfile',
 						'class': 'cbi-input-textarea',
-						'style': 'width: 100% !important; box-sizing: border-box !important; height: calc(100vh - 320px); min-height: 460px; resize: none !important; display: block;',
+						'style': 'width: 100% !important; box-sizing: border-box !important; height: calc(100vh - 320px); min-height: 460px; resize: none !important; display: block; white-space: pre-wrap;',
 						'readonly': 'readonly',
 						'spellcheck': 'false',
-						'wrap': 'off'
+						'wrap': 'soft'
 					})
 				])
 			])

@@ -2433,3 +2433,24 @@ msgstr "解封"
 
 msgid "Unblocked \"%s\" from RAM blocklist."
 msgstr "已将 \"%s\" 从内存自动封禁列表解封。"
+
+msgid "Set Name"
+msgstr "集合名称"
+
+msgid "Last Updated"
+msgstr "最后更新"
+
+msgid "Inspect live nftables Set counts, hit statistics, element lookup, and GeoIP distribution."
+msgstr "实时查看 nftables IP 集合条目数、拦截命中统计、条目检索及 GeoIP 分布。"
+
+msgid "Inbound (packets)"
+msgstr "传入（数据包）"
+
+msgid "Outbound (packets)"
+msgstr "传出（数据包）"
+
+msgid "Port / Protocol"
+msgstr "端口 / 协议"
+
+msgid "Total"
+msgstr "合计"
