@@ -350,18 +350,21 @@ return view.extend({
 
 		const hits = hitStats(sum.sets);
 
-		function renderStatRow(label, val, idx, isText, isMono) {
+		function renderStatRow(label, desc, val, idx, isText, isMono) {
 			const hasVal = val !== undefined && val !== null && String(val).trim() !== '' && String(val).trim() !== '-';
 			const displayNode = isText
 				? (hasVal ? E('span', { 'class': isMono ? 'secbox-mono' : '' }, [String(val)]) : E('span', { 'class': 'secbox-muted' }, [_('Not generated yet')]))
 				: E('span', { 'class': 'secbox-mono' }, [fmtCount(val)]);
 			return E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((idx % 2) ? 2 : 1) }, [
-				E('td', { 'class': 'td cbi-section-table-cell op-col-key', 'style': 'width: 34% !important; text-align: left !important; font-weight: 600;' }, [label]),
-				E('td', { 'class': 'td cbi-section-table-cell op-col-val', 'style': 'width: 66% !important; text-align: left !important; white-space: normal !important; word-break: break-word;' }, [displayNode])
+				E('td', { 'class': 'td cbi-section-table-cell op-col-key', 'style': 'width: 56% !important; text-align: left !important;' }, [
+					E('div', { 'style': 'font-weight: 600;' }, [label]),
+					desc ? E('div', { 'class': 'secbox-muted', 'style': 'font-size: 11.5px; margin-top: 2px;' }, [desc]) : ''
+				]),
+				E('td', { 'class': 'td cbi-section-table-cell op-col-val', 'style': 'width: 44% !important; text-align: left !important; white-space: normal !important; word-break: break-word;' }, [displayNode])
 			]);
 		}
 
-		function renderTopPanel(title, list) {
+		function renderTopPanel(title, hint, list) {
 			const rows = list.slice(0, 10).map(function (item, index) {
 				return E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((index % 2) ? 2 : 1) }, [
 					E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 50% !important; text-align: left !important; font-weight: 600;' }, [item.name]),
@@ -372,7 +375,10 @@ return view.extend({
 
 			return E('div', { 'class': 'secbox-panel' }, [
 				E('div', { 'class': 'op-card' }, [
-					E('div', { 'class': 'op-card-header' }, [title]),
+					E('div', { 'class': 'op-card-head-row' }, [
+						E('div', { 'class': 'op-card-header' }, [title]),
+						hint ? E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [hint]) : ''
+					]),
 					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 						E('table', { 'class': 'table cbi-section-table', 'style': 'table-layout: fixed; width: 100%;' }, [
 							E('tr', { 'class': 'tr cbi-section-table-titles' }, [
@@ -392,6 +398,15 @@ return view.extend({
 				])
 			]);
 		}
+
+		const blockMetrics = [
+			[_('syn-flood'), sum.sum_synflood, _('Abnormal TCP SYN scan / half-open flood packets exceeding threshold.')],
+			[_('udp-flood'), sum.sum_udpflood, _('High-rate UDP flood packets dropped by WAN ingress rate limit.')],
+			[_('icmp-flood'), sum.sum_icmpflood, _('Excessive Ping / ICMPv6 echo probes dropped over rate limit.')],
+			[_('invalid ct'), sum.sum_ctinvalid, _('Malformed packets failing conntrack state validation.')],
+			[_('invalid tcp'), sum.sum_tcpinvalid, _('Illegal TCP flag combinations such as XMAS or SYN+FIN scans.')],
+			[_('bcp38'), sum.sum_bcp38, _('Spoofed private/martian source packets blocked at WAN ingress.')]
+		];
 
 		const style = E('style', { 'type': 'text/css' }, [
 			'#ban-report-grid .op-grid-2 { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); margin-bottom: 16px; align-items: stretch; }' +
@@ -457,16 +472,16 @@ return view.extend({
 				])
 			]),
 
-			/* Panel 2 & 3: Overview & Auto-Added (3 symmetrical rows each) */
+			/* Panel 2 & 3: Overview & Auto-Added (3 symmetrical rows each with descriptions) */
 			E('div', { 'class': 'op-grid-2' }, [
 				E('div', { 'class': 'secbox-panel' }, [
 					E('div', { 'class': 'op-card' }, [
 						E('div', { 'class': 'op-card-header' }, [_('Set Overview')]),
 						E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 							E('table', { 'class': 'table cbi-section-table' }, [
-								renderStatRow(_('Sets'), sum.sum_sets, 0),
-								renderStatRow(_('Elements'), sum.sum_cntelements, 1),
-								renderStatRow(_('Last Updated'), fmtTimestamp(sum.timestamp), 2, true, true)
+								renderStatRow(_('Sets'), _('Active nftables Sets loaded in kernel table.'), sum.sum_sets, 0),
+								renderStatRow(_('Elements'), _('Total IP, CIDR, and MAC rules across all Sets.'), sum.sum_cntelements, 1),
+								renderStatRow(_('Last Updated'), _('Latest ruleset build time, trigger mode, and cost.'), fmtTimestamp(sum.timestamp), 2, true, true)
 							])
 						])
 					])
@@ -476,39 +491,38 @@ return view.extend({
 						E('div', { 'class': 'op-card-header' }, [_('Auto-added IPs')]),
 						E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 							E('table', { 'class': 'table cbi-section-table' }, [
-								renderStatRow(_('Auto-added to Allowlist'), sum.autoadd_allow, 0),
-								renderStatRow(_('Auto-added to Blocklist'), sum.autoadd_block, 1),
-								renderStatRow(_('Auto-Ban Duration'), expiryVal, 2, true, true)
+								renderStatRow(_('Auto-added to Allowlist'), _('WAN uplinks and resolved domains trusted in RAM.'), sum.autoadd_allow, 0),
+								renderStatRow(_('Auto-added to Blocklist'), _('Attackers auto-banned by log monitor in RAM.'), sum.autoadd_block, 1),
+								renderStatRow(_('Auto-Ban Duration'), _('Kernel timeout (TTL) before temporary bans expire.'), expiryVal, 2, true, true)
 							])
 						])
 					])
 				])
 			]),
 
-			/* Panel 4: Blocked Packets */
+			/* Panel 4: Blocked Packets with full 1-line explanations */
 			E('div', { 'class': 'secbox-panel' }, [
 				E('div', { 'class': 'op-card' }, [
-					E('div', { 'class': 'op-card-header' }, [_('Blocked Packets')]),
+					E('div', { 'class': 'op-card-head-row' }, [
+						E('div', { 'class': 'op-card-header' }, [_('Blocked Packets')]),
+						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Kernel packet counters by defense safeguard')])
+					]),
 					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow: hidden;' }, [
 						E('table', { 'class': 'table cbi-section-table', 'style': 'table-layout: fixed; width: 100%;' }, [
-							E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-1' }, [
-								E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 25% !important; font-weight: 600;' }, [_('syn-flood')]),
-								E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important;' }, [fmtCount(sum.sum_synflood)]),
-								E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 25% !important; font-weight: 600;' }, [_('invalid ct')]),
-								E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important;' }, [fmtCount(sum.sum_ctinvalid)])
+							E('thead', {}, [
+								E('tr', { 'class': 'tr cbi-section-table-titles' }, [
+									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 18%; text-align: left !important;' }, [_('Safeguard')]),
+									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 16%; text-align: left !important;' }, [_('Dropped Packets')]),
+									E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 66%; text-align: left !important;' }, [_('Meaning & Role')])
+								])
 							]),
-							E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-2' }, [
-								E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 25% !important; font-weight: 600;' }, [_('udp-flood')]),
-								E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important;' }, [fmtCount(sum.sum_udpflood)]),
-								E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 25% !important; font-weight: 600;' }, [_('invalid tcp')]),
-								E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important;' }, [fmtCount(sum.sum_tcpinvalid)])
-							]),
-							E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-1' }, [
-								E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 25% !important; font-weight: 600;' }, [_('icmp-flood')]),
-								E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important;' }, [fmtCount(sum.sum_icmpflood)]),
-								E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 25% !important; font-weight: 600;' }, [_('bcp38')]),
-								E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important;' }, [fmtCount(sum.sum_bcp38)])
-							])
+							E('tbody', {}, blockMetrics.map(function (m, idx) {
+								return E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((idx % 2) ? 2 : 1) }, [
+									E('td', { 'class': 'td cbi-section-table-cell', 'style': 'font-weight: 600;' }, [m[0]]),
+									E('td', { 'class': 'td cbi-section-table-cell secbox-mono' }, [fmtCount(m[1])]),
+									E('td', { 'class': 'td cbi-section-table-cell secbox-muted' }, [m[2]])
+								]);
+							}))
 						])
 					])
 				])
@@ -516,14 +530,17 @@ return view.extend({
 
 			/* Panel 5 & 6: Top & Worst Sets side-by-side */
 			E('div', { 'class': 'op-grid-2' }, [
-				renderTopPanel(_('Top Sets (Most Hits)'), hits.hits),
-				renderTopPanel(_('Worst Sets (Least Hits)'), hits.worst)
+				renderTopPanel(_('Top Sets (Most Hits)'), _('Ranked by inbound + outbound hits'), hits.hits),
+				renderTopPanel(_('Worst Sets (Least Hits)'), _('Zero-hit or oversized Sets'), hits.worst)
 			]),
 
 			/* Panel 7: Set Details */
 			E('div', { 'class': 'secbox-panel' }, [
 				E('div', { 'class': 'op-card' }, [
-					E('div', { 'class': 'op-card-header' }, [_('Set details')]),
+					E('div', { 'class': 'op-card-head-row' }, [
+						E('div', { 'class': 'op-card-header' }, [_('Set details')]),
+						E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Enable Hit Counters in Settings to track packet hits per Set')])
+					]),
 					E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow-x: auto;' }, [
 						tblSets
 					])

@@ -2454,3 +2454,60 @@ msgstr "端口 / 协议"
 
 msgid "Total"
 msgstr "合计"
+
+msgid "Active nftables Sets loaded in kernel table."
+msgstr "内核表 inet secbox 中当前已建立的规则集合总数"
+
+msgid "Total IP, CIDR, and MAC rules across all Sets."
+msgstr "所有集合中加载的 IP、网段与 MAC 规则条目总数"
+
+msgid "Latest ruleset build time, trigger mode, and cost."
+msgstr "最近一次规则下发时间、触发方式与加载耗时"
+
+msgid "WAN uplinks and resolved domains trusted in RAM."
+msgstr "内存中自动放行的 WAN 上行地址及解析域名 IP 数"
+
+msgid "Attackers auto-banned by log monitor in RAM."
+msgstr "触发日志防爆破被自动拉黑的攻击源 IP 数"
+
+msgid "Kernel timeout (TTL) before temporary bans expire."
+msgstr "自动封禁 IP 在内存集合中的存活时间，到期自动解除"
+
+msgid "Kernel packet counters by defense safeguard"
+msgstr "内核各安全防御机制累计丢弃的数据包数"
+
+msgid "Safeguard"
+msgstr "防御项"
+
+msgid "Dropped Packets"
+msgstr "拦截包数"
+
+msgid "Meaning & Role"
+msgstr "参数含义与防御作用"
+
+msgid "Abnormal TCP SYN scan / half-open flood packets exceeding threshold."
+msgstr "超过限流阈值被丢弃的异常 TCP SYN 扫描与半连接泛洪报文"
+
+msgid "High-rate UDP flood packets dropped by WAN ingress rate limit."
+msgstr "外网入站超过限流速率被丢弃的高频 UDP 泛洪或反射流量"
+
+msgid "Excessive Ping / ICMPv6 echo probes dropped over rate limit."
+msgstr "超过限流阈值被丢弃的高频 Ping / ICMPv6 探测报文"
+
+msgid "Malformed packets failing conntrack state validation."
+msgstr "未通过连接追踪（conntrack）状态校验的无效孤立数据包"
+
+msgid "Illegal TCP flag combinations such as XMAS or SYN+FIN scans."
+msgstr "非法 TCP 标志位组合报文（如全标志置位扫描或 SYN+FIN 畸形包）"
+
+msgid "Spoofed private/martian source packets blocked at WAN ingress."
+msgstr "外网入口处拦截的伪造私网、保留或火星源地址（Spoofed IP）报文"
+
+msgid "Ranked by inbound + outbound hits"
+msgstr "按入站 + 出站总命中次数降序排列"
+
+msgid "Zero-hit or oversized Sets"
+msgstr "零命中或体积较大的冗余集合参考"
+
+msgid "Enable Hit Counters in Settings to track packet hits per Set"
+msgstr "开启设置中的「启用拦截计数统计」可记录各集合命中包数"
