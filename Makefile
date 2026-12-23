@@ -3,11 +3,11 @@
 
 include $(TOPDIR)/rules.mk
 
-LUCI_TITLE:=LuCI support for SecBox
-LUCI_DEPENDS:=+luci-base +banip +nftables +kmod-nft-core +msmtp
+LUCI_TITLE:=LuCI support for SecBox (secboxd nftables UI)
+LUCI_DEPENDS:=+luci-base +secboxd +msmtp
 LUCI_PKGARCH:=all
 
-PKG_VERSION:=26.11
+PKG_VERSION:=26.12
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=permails <logo@permails.com>

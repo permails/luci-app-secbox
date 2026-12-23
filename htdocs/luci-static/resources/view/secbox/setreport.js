@@ -1,15 +1,20 @@
 'use strict';
 'require view';
-'require fs';
+'require rpc';
 'require ui';
 'require uci';
+
+const callSecboxReport = rpc.declare({ object: 'luci.secbox', method: 'report', expect: {} });
+const callSecboxSearch = rpc.declare({ object: 'luci.secbox', method: 'search', params: ['query'], expect: {} });
+const callSecboxContent = rpc.declare({ object: 'luci.secbox', method: 'content', params: ['set', 'only_hits'], expect: {} });
+const callSecboxAddRule = rpc.declare({ object: 'luci.secbox', method: 'add_rule', params: ['list', 'value', 'comment'], expect: {} });
 
 if (!document.getElementById('secbox-theme-css')) {
 	document.head.appendChild(E('link', {
 		'id': 'secbox-theme-css',
 		'rel': 'stylesheet',
 		'type': 'text/css',
-		'href': L.resource('view/secbox/custom.css')
+		'href': L.resource('view/secbox/custom.css') + '?v=2612'
 	}));
 }
 
@@ -29,48 +34,33 @@ function handleAction(report, ev) {
 				}
 				window._lastSearchedIP = ip;
 				document.getElementById('result').textContent = _('Search is running, please wait...');
-				if (window._banipPoller) {
-					clearInterval(window._banipPoller);
-					window._banipPoller = null;
-				}
-				L.resolveDefault(fs.write('/var/run/banIP/banIP.search', ''), '').then(function () {
-					L.resolveDefault(fs.exec_direct('/etc/init.d/banip', ['search', ip]), '').then(function () {
-						let attempts = 0;
-						window._banipPoller = setInterval(function () {
-							attempts++;
-							L.resolveDefault(fs.read('/var/run/banIP/banIP.search'), '').then(function (res) {
-								if (res && res.trim()) {
-									clearInterval(window._banipPoller);
-									window._banipPoller = null;
-									document.getElementById('result').textContent = res.trim();
-								} else if (attempts >= 40) {
-									clearInterval(window._banipPoller);
-									window._banipPoller = null;
-									document.getElementById('result').textContent = _('Search timed out.');
-								}
-							});
-						}, 3000);
-					});
+				callSecboxSearch(ip).then(function (res) {
+					const el = document.getElementById('result');
+					if (!el) return;
+					if (res && res.matches && res.matches.length) {
+						el.textContent = res.matches.map(m => `${m.set}: ${m.element}${m.packets > 0 ? ` (${m.packets} hits)` : ''}`).join('\n');
+					} else {
+						el.textContent = _('No matching entries found in active SecBox sets.');
+					}
+				}).catch(function (e) {
+					const el = document.getElementById('result');
+					if (el) el.textContent = e.message || _('Search failed.');
 				});
 			}
 		};
 
-		const appendToList = function (targetFile, listName) {
+		const appendToList = function (listNameKey, listLabel) {
 			const ip = window._lastSearchedIP || (document.getElementById('search')?.value || '').trim();
 			if (!ip) {
 				ui.addNotification(null, E('p', _('Please enter or search an IP first.')), 'warning');
 				return;
 			}
-			return L.resolveDefault(fs.read_direct(targetFile), '').then(function (cur) {
-				const lines = cur.split('\n').map(l => l.trim());
-				if (lines.includes(ip)) {
-					ui.addNotification(null, E('p', _('IP "%s" is already in %s.').format(ip, listName)), 'info');
-					return;
+			return callSecboxAddRule(listNameKey, ip, 'Quick action').then(function (res) {
+				if (res && res.ok) {
+					ui.addNotification(null, E('p', _('Successfully added "%s" to %s and reloaded!').format(ip, listLabel)), 'info');
+				} else {
+					ui.addNotification(null, E('p', res?.error || _('Failed to update list.')), 'warning');
 				}
-				const newContent = (cur.trim() ? cur.trim() + '\n' : '') + ip + '\n';
-				return fs.write(targetFile, newContent).then(function () {
-					ui.addNotification(null, E('p', _('Successfully added "%s" to %s!').format(ip, listName)), 'info');
-				});
 			}).catch(function (e) {
 				ui.addNotification(null, E('p', _('Failed to update list: %s').format(e.message)), 'error');
 			});
@@ -111,13 +101,13 @@ function handleAction(report, ev) {
 						'class': 'btn cbi-button cbi-button-action',
 						'style': 'margin-right:.4em;',
 						'click': ui.createHandlerFn(this, function () {
-							return appendToList('/etc/banip/banip.allowlist', _('Allowlist'));
+							return appendToList('allowlist', _('Allowlist'));
 						})
 					}, [_('+ Add to Allowlist')]),
 					E('button', {
 						'class': 'btn cbi-button cbi-button-negative',
 						'click': ui.createHandlerFn(this, function () {
-							return appendToList('/etc/banip/banip.blocklist', _('Blocklist'));
+							return appendToList('blocklist', _('Blocklist'));
 						})
 					}, [_('+ Add to Blocklist')])
 				]),
@@ -139,29 +129,11 @@ function handleAction(report, ev) {
 		document.getElementById('search').focus();
 	}
 	if (ev === 'content') {
-		let content, selectOption;
-		let errMsg = false;
-
-		if (report[1]) {
-			try {
-				content = JSON.parse(report[1]);
-			} catch (e) {
-				content = "";
-				if (!errMsg) {
-					errMsg = true;
-					return ui.addNotification(null, E('p', _('Unable to parse the ruleset file!')), 'error');
-				}
-			}
-		} else {
-			return;
-		}
-		selectOption = [E('option', { value: '' }, [_('-- Set Selection --')])];
-		Object.keys(content.nftables)
-			.filter(key => content.nftables[key].set?.name && (content.nftables[key].set.table === 'SecBox' || content.nftables[key].set.table === 'banIP'))
-			.sort((a, b) => content.nftables[a].set.name.localeCompare(content.nftables[b].set.name))
-			.forEach(key => {
-				selectOption.push(E('option', { 'value': content.nftables[key].set.name }, content.nftables[key].set.name));
-			});
+		let selectOption = [E('option', { value: '' }, [_('-- Set Selection --')])];
+		const setNames = report && report[0] && report[0].sets ? Object.keys(report[0].sets).sort() : [];
+		setNames.forEach(name => {
+			selectOption.push(E('option', { 'value': name }, name));
+		});
 		ui.showModal(_('Set Content'), [
 			E('p', _('List the elements of a specific SecBox-related Set.')),
 			E('div', { 'class': 'left', 'style': 'display:flex; flex-direction:column' }, [
@@ -210,10 +182,9 @@ function handleAction(report, ev) {
 						let set = document.getElementById('set').value;
 						if (set) {
 							document.getElementById('result').textContent = _('Collecting Set content, please wait...');
-							return L.resolveDefault(fs.exec_direct('/etc/init.d/banip', ['content', set, isChecked]), '').then(function (res) {
+							return callSecboxContent(set, isChecked === 'true').then(function (res) {
 								let result = document.getElementById('result');
-								result.textContent = res ? res.trim() : _('Network error');
-								document.getElementById('set').value = '';
+								result.textContent = (res && res.elements && res.elements.length) ? res.elements.join('\n') : _('No elements in this set.');
 							});
 						}
 						document.getElementById('set').focus();
@@ -221,7 +192,7 @@ function handleAction(report, ev) {
 				}, _('Show Content'))
 			])
 		]);
-		if (uci.get('banip', 'global', 'ban_nftcount') === '1') {
+		if (uci.get('secbox', 'global', 'ban_nftcount') === '1') {
 			const chk = document.querySelector('#chkFilter');
 			if (chk) {
 				chk.removeAttribute('disabled');
@@ -268,39 +239,13 @@ function handleAction(report, ev) {
 return view.extend({
 	load: function () {
 		return Promise.all([
-			L.resolveDefault(fs.exec_direct('/etc/init.d/banip', ['report', 'json']), '')
-				.then(function (res) {
-					if (res && res.trim()) return res;
-					return L.resolveDefault(fs.read_direct('/tmp/banIP-report/ban_report.jsn'), '')
-						.then(function (r) {
-							if (r && r.trim()) {
-								return L.resolveDefault(fs.read_direct('/tmp/banIP-report/ban_map.jsn'), '[]')
-									.then(function (m) {
-										let rObj = JSON.parse(r);
-										let mObj = JSON.parse(m);
-										return JSON.stringify([rObj[0] || rObj, mObj]);
-									}).catch(() => r);
-							}
-							return '';
-						});
-				}),
-			L.resolveDefault(fs.exec_direct('/usr/sbin/nft', ['-tj', 'list', 'sets']), ''),
-			uci.load('banip')
+			L.resolveDefault(callSecboxReport(), {}),
+			uci.load('secbox').catch(() => 0)
 		]);
 	},
 
 	render: function (report) {
-		let content = [], rowSets, tblSets, notMsg;
-
-		if (report) {
-			try {
-				content = JSON.parse(report[0]);
-			} catch (e) {
-				content[0] = "";
-			}
-		} else {
-			content[0] = "";
-		}
+		let content = [report && report[0] ? report[0] : {}, (report && report[0] && Array.isArray(report[0].map_data)) ? report[0].map_data : []], rowSets, tblSets, notMsg;
 
 		function fmtCount(value, emptyText) {
 			const text = String(value ?? '').trim();
@@ -535,38 +480,7 @@ return view.extend({
 				E('button', {
 					'class': 'btn cbi-button cbi-button-apply',
 					'click': function () {
-						const btn = this;
-						document.querySelectorAll('.cbi-page-actions button').forEach(function (b) {
-							b.disabled = true;
-						});
-						btn.blur();
-						btn.classList.add('spinning');
-						L.resolveDefault(fs.write('/var/run/banIP/banIP.report', ''), '').then(function () {
-							L.resolveDefault(fs.exec_direct('/etc/init.d/banip', ['report', 'gen']), '');
-							let attempts = 0;
-							let poller = setInterval(function () {
-								window._banipReportPoller = poller;
-								L.resolveDefault(fs.read('/var/run/banIP/banIP.report'), '').then(function (res) {
-									res = (res || '').trim();
-									if (res === '1') {
-										clearInterval(poller);
-										location.reload();
-									} else if (res === '0') {
-										// polling
-									} else {
-										attempts++;
-										if (attempts >= 10) {
-											clearInterval(poller);
-											btn.classList.remove('spinning');
-											document.querySelectorAll('.cbi-page-actions button').forEach(function (b) {
-												b.disabled = false;
-											});
-											ui.addNotification(null, E('p', _('Failed to generate a SecBox report!')), 'error');
-										}
-									}
-								});
-							}, 3000);
-						});
+						location.reload();
 					}
 				}, [_('Refresh')]),
 				' ',
@@ -603,11 +517,11 @@ return view.extend({
 			])
 		]);
 
-		if (uci.get('banip', 'global', 'ban_nftcount') === '1'
-			&& uci.get('banip', 'global', 'ban_map') === '1'
-			&& (uci.get('banip', 'global', 'ban_allowlistonly') !== '1'
-				|| (uci.get('banip', 'global', 'ban_feedin') || "").includes("allowlist")
-				|| (uci.get('banip', 'global', 'ban_feedout') || "").includes("allowlist"))) {
+		if (uci.get('secbox', 'global', 'ban_nftcount') === '1'
+			&& uci.get('secbox', 'global', 'ban_map') === '1'
+			&& (uci.get('secbox', 'global', 'ban_allowlistonly') !== '1'
+				|| (uci.get('secbox', 'global', 'ban_feedin') || "").includes("allowlist")
+				|| (uci.get('secbox', 'global', 'ban_feedout') || "").includes("allowlist"))) {
 			const btn = page.querySelector('#btnMap');
 			if (btn) {
 				btn.removeAttribute('disabled');
