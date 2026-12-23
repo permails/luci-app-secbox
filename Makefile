@@ -4,7 +4,7 @@
 include $(TOPDIR)/rules.mk
 
 LUCI_TITLE:=LuCI support for SecBox (secboxd nftables UI)
-LUCI_DEPENDS:=+luci-base +secboxd +msmtp
+LUCI_DEPENDS:=+luci-base +secboxd
 LUCI_PKGARCH:=all
 
 PKG_VERSION:=26.12
