@@ -2,7 +2,7 @@
 
 LuCI support for SecBox (Network Security & NFTables IP Set Management).
 
-`luci-app-secbox` provides a clean, responsive, and native LuCI web interface for managing [secboxd](https://github.com/permails/secboxd) and `nftables`-based network security rules on OpenWrt / ImmortalWrt systems.
+`luci-app-secbox` provides a clean, responsive, and native LuCI web interface for managing [secboxd](https://github.com/permails/secboxd) and `nftables`-based network security rules on OpenWrt systems.
 
 ---
 
