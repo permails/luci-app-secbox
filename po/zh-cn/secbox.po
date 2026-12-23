@@ -1951,8 +1951,8 @@ msgstr "记录 WAN 入站和转发链中被拦截的数据包。"
 msgid "Log blocked outgoing packets from LAN devices."
 msgstr "记录局域网设备出站时被拦截的数据包。"
 
-msgid "Manage core protection rules, threat feeds, and advanced firewall parameters. See %s for details."
-msgstr "管理核心防护规则、威胁订阅源与高级防火墙参数，详见 %s。"
+msgid "Manage core protection rules, threat feeds, and advanced firewall parameters."
+msgstr "管理核心防护规则、威胁订阅源与高级防火墙参数。"
 
 msgid "Manual IPv4 Interfaces"
 msgstr "手动指定 IPv4 接口"
@@ -2602,5 +2602,188 @@ msgstr "每秒最多写入多少条防火墙拦截日志，防止刷屏拖慢系
 msgid "Maximum burst of consecutive firewall log entries allowed before rate-limiting applies."
 msgstr "触发日志限速前允许连续突发的日志条数。"
 
+msgid "Inbound Protection"
+msgstr "入站防护"
+
+msgid "Outbound Protection"
+msgstr "出站防护"
+
+msgid "%s Hits"
+msgstr "%s 次命中"
+
 msgid "Not Started"
 msgstr "未启动"
+
+msgid "Local Allowlist (IPv4)"
+msgstr "本地白名单 (IPv4)"
+
+msgid "Local Allowlist (IPv6)"
+msgstr "本地白名单 (IPv6)"
+
+msgid "Local Allowlist (IPv4 MAC)"
+msgstr "本地白名单 (IPv4 MAC)"
+
+msgid "Local Allowlist (IPv6 MAC)"
+msgstr "本地白名单 (IPv6 MAC)"
+
+msgid "Local Blocklist (IPv4)"
+msgstr "本地黑名单 (IPv4)"
+
+msgid "Local Blocklist (IPv6)"
+msgstr "本地黑名单 (IPv6)"
+
+msgid "Local Blocklist (IPv4 MAC)"
+msgstr "本地黑名单 (IPv4 MAC)"
+
+msgid "Local Blocklist (IPv6 MAC)"
+msgstr "本地黑名单 (IPv6 MAC)"
+
+msgid "Remote Allowlist (IPv4)"
+msgstr "远程白名单订阅 (IPv4)"
+
+msgid "Remote Allowlist (IPv6)"
+msgstr "远程白名单订阅 (IPv6)"
+
+msgid "Country Blocklist (IPv4)"
+msgstr "国家/地区拦截 (IPv4)"
+
+msgid "Country Blocklist (IPv6)"
+msgstr "国家/地区拦截 (IPv6)"
+
+msgid "ASN Blocklist (IPv4)"
+msgstr "ASN 网络拦截 (IPv4)"
+
+msgid "ASN Blocklist (IPv6)"
+msgstr "ASN 网络拦截 (IPv6)"
+
+msgid "Country %s (%s)"
+msgstr "国家/地区 %s (%s)"
+
+msgid "Feed %s (%s)"
+msgstr "威胁源 %s (%s)"
+
+msgid "AbuseIPDB Threat Feed"
+msgstr "AbuseIPDB 恶意源"
+
+msgid "Backscatterer Spam Feed"
+msgstr "Backscatterer 垃圾源"
+
+msgid "BeCyber Attacker Feed"
+msgstr "BeCyber 攻击源"
+
+msgid "Binary Defense Feed"
+msgstr "Binary Defense 封禁库"
+
+msgid "Bogon Reserved Prefixes"
+msgstr "Bogon 保留网段"
+
+msgid "BruteForceBlocker Feed"
+msgstr "防暴力破解恶意源"
+
+msgid "CINSscore Attacker Feed"
+msgstr "CINSscore 恶意攻击源"
+
+msgid "Blocklist.de Fail2ban Feed"
+msgstr "Blocklist.de 恶意源"
+
+msgid "Public DNS Servers"
+msgstr "公共 DNS 服务器"
+
+msgid "Public DoH Servers"
+msgstr "公共 DoH 加密 DNS"
+
+msgid "DShield Threat Feed"
+msgstr "DShield 威胁源"
+
+msgid "ET Compromised Hosts"
+msgstr "ET 失陷主机列表"
+
+msgid "Feodo Botnet Tracker"
+msgstr "Feodo 僵尸网络"
+
+msgid "FireHOL Level 1 Feed"
+msgstr "FireHOL 一级威胁库"
+
+msgid "FireHOL Level 2 Feed"
+msgstr "FireHOL 二级威胁库"
+
+msgid "FireHOL Level 3 Feed"
+msgstr "FireHOL 三级威胁库"
+
+msgid "FireHOL Level 4 Feed"
+msgstr "FireHOL 四级威胁库"
+
+msgid "GreenSnow Attacker Feed"
+msgstr "GreenSnow 攻击源"
+
+msgid "HaGeZi Threat Feed"
+msgstr "HaGeZi 威胁库"
+
+msgid "IP Blackhole Feed"
+msgstr "IP Blackhole 拦截源"
+
+msgid "IPEX Dynamic Feed"
+msgstr "IPEX 动态拦截源"
+
+msgid "IPsum Malicious IPs"
+msgstr "IPsum 恶意地址库"
+
+msgid "IPThreat Botnet Feed"
+msgstr "IPThreat 僵尸网络"
+
+msgid "MyIP Live Blocklist"
+msgstr "MyIP 实时黑名单"
+
+msgid "Open Proxy Nodes"
+msgstr "开放代理节点"
+
+msgid "Spamhaus DROP Feed"
+msgstr "Spamhaus 恶意库"
+
+msgid "Emerging Threats Feed"
+msgstr "Emerging Threats 威胁源"
+
+msgid "ThreatFox IOC Feed"
+msgstr "ThreatFox 恶意指标"
+
+msgid "ThreatView Malicious IPs"
+msgstr "ThreatView 恶意库"
+
+msgid "Tor Exit Nodes"
+msgstr "Tor 出口节点"
+
+msgid "Turris Sentinel Feed"
+msgstr "Turris Sentinel 恶意源"
+
+msgid "UCEPROTECT Level 1"
+msgstr "UCEPROTECT 一级源"
+
+msgid "UCEPROTECT Level 2"
+msgstr "UCEPROTECT 二级源"
+
+msgid "UCEPROTECT Level 3"
+msgstr "UCEPROTECT 三级源"
+
+msgid "URLhaus Malware Feed"
+msgstr "URLhaus 恶意网址库"
+
+msgid "VoIP Fraud Feed"
+msgstr "VoIP 欺诈拦截源"
+
+msgid "Public VPN Nodes"
+msgstr "公共 VPN 节点"
+
+msgid "VPN Datacenter IPs"
+msgstr "VPN 机房 IP"
+
+msgid "Malware Webclient Feed"
+msgstr "恶意 Web 客户端"
+
+msgid "No traffic has matched any rule list yet."
+msgstr "当前各名单暂未命中流量，产生匹配或启用威胁源后将在此排行。"
+
+msgid "No rule lists available yet."
+msgstr "暂无已加载的规则名单。"
+
+msgid "Tracks inbound and outbound hits per list (enable Hit Counters in Settings for per-IP stats)"
+msgstr "按名单统计入站与出站匹配次数（开启设置中的「启用拦截计数统计」可进一步统计单 IP 命中）"

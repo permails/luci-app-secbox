@@ -17,7 +17,7 @@ if (!document.getElementById('secbox-theme-css')) {
 		'id': 'secbox-theme-css',
 		'rel': 'stylesheet',
 		'type': 'text/css',
-		'href': L.resource('view/secbox/custom.css') + '?v=26121'
+		'href': L.resource('view/secbox/custom.css') + '?v=26122'
 	}));
 }
 
@@ -68,8 +68,7 @@ return view.extend({
 		}
 
 		let m, s, o;
-		const docLink = '<a style="color:var(--primary-color-low, #37c);font-weight:600;" href="https://github.com/permails/luci-app-secbox" target="_blank" rel="noreferrer noopener">' + _('online documentation') + '</a>';
-		const mapDescr = _('Manage core protection rules, threat feeds, and advanced firewall parameters. See %s for details.').format(docLink);
+		const mapDescr = _('Manage core protection rules, threat feeds, and advanced firewall parameters.');
 		m = new form.Map('secbox', _('SecBox Settings'), mapDescr);
 
 		s = m.section(form.NamedSection, 'global', 'secbox');

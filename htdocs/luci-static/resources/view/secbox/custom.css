@@ -277,8 +277,9 @@
 }
 
 .secbox-view .secbox-mono {
-	font-family: var(--font-mono, monospace);
-	font-size: 12px;
+	font-family: inherit;
+	font-variant-numeric: tabular-nums;
+	font-size: 13px;
 }
 
 .secbox-view .secbox-muted,

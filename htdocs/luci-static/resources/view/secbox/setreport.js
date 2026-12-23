@@ -12,7 +12,7 @@ if (!document.getElementById('secbox-theme-css')) {
 		'id': 'secbox-theme-css',
 		'rel': 'stylesheet',
 		'type': 'text/css',
-		'href': L.resource('view/secbox/custom.css') + '?v=26121'
+		'href': L.resource('view/secbox/custom.css') + '?v=26122'
 	}));
 }
 
@@ -60,19 +60,103 @@ function hitStats(sets) {
 	return stats;
 }
 
+function formatSetName(rawKey) {
+	const key = String(rawKey || '').trim();
+	const exactMap = {
+		'allowlist.v4': _('Local Allowlist (IPv4)'),
+		'allowlist.v6': _('Local Allowlist (IPv6)'),
+		'allowlist.4MAC': _('Local Allowlist (IPv4 MAC)'),
+		'allowlist.6MAC': _('Local Allowlist (IPv6 MAC)'),
+		'blocklist.v4': _('Local Blocklist (IPv4)'),
+		'blocklist.v6': _('Local Blocklist (IPv6)'),
+		'blocklist.4MAC': _('Local Blocklist (IPv4 MAC)'),
+		'blocklist.6MAC': _('Local Blocklist (IPv6 MAC)'),
+		'allowurl.v4': _('Remote Allowlist (IPv4)'),
+		'allowurl.v6': _('Remote Allowlist (IPv6)'),
+		'country.v4': _('Country Blocklist (IPv4)'),
+		'country.v6': _('Country Blocklist (IPv6)'),
+		'asn.v4': _('ASN Blocklist (IPv4)'),
+		'asn.v6': _('ASN Blocklist (IPv6)')
+	};
+	if (exactMap[key]) {
+		return exactMap[key];
+	}
+
+	const suffixMatch = key.match(/^(.+?)\.(v4|v6|4MAC|6MAC)$/);
+	if (!suffixMatch) {
+		return key;
+	}
+	const base = suffixMatch[1];
+	const proto = suffixMatch[2] === 'v4' ? 'IPv4'
+		: suffixMatch[2] === 'v6' ? 'IPv6'
+		: suffixMatch[2] === '4MAC' ? 'IPv4 MAC' : 'IPv6 MAC';
+
+	const cm = base.match(/^country_([a-z0-9]+)$/i);
+	if (cm) {
+		return _('Country %s (%s)').format(cm[1].toUpperCase(), proto);
+	}
+	const am = base.match(/^asn_([0-9]+)$/i);
+	if (am) {
+		return 'ASN ' + am[1] + ' (' + proto + ')';
+	}
+
+	const feedMap = {
+		'abuseipdb': _('AbuseIPDB Threat Feed'),
+		'backscatterer': _('Backscatterer Spam Feed'),
+		'becyber': _('BeCyber Attacker Feed'),
+		'binarydefense': _('Binary Defense Feed'),
+		'bogon': _('Bogon Reserved Prefixes'),
+		'bruteforceblock': _('BruteForceBlocker Feed'),
+		'cinsscore': _('CINSscore Attacker Feed'),
+		'debl': _('Blocklist.de Fail2ban Feed'),
+		'dns': _('Public DNS Servers'),
+		'doh': _('Public DoH Servers'),
+		'dshield': _('DShield Threat Feed'),
+		'etcompromised': _('ET Compromised Hosts'),
+		'feodo': _('Feodo Botnet Tracker'),
+		'firehol1': _('FireHOL Level 1 Feed'),
+		'firehol2': _('FireHOL Level 2 Feed'),
+		'firehol3': _('FireHOL Level 3 Feed'),
+		'firehol4': _('FireHOL Level 4 Feed'),
+		'greensnow': _('GreenSnow Attacker Feed'),
+		'hagezi': _('HaGeZi Threat Feed'),
+		'ipblackhole': _('IP Blackhole Feed'),
+		'ipexdbl': _('IPEX Dynamic Feed'),
+		'ipsum': _('IPsum Malicious IPs'),
+		'ipthreat': _('IPThreat Botnet Feed'),
+		'myip': _('MyIP Live Blocklist'),
+		'proxy': _('Open Proxy Nodes'),
+		'spamhaus': _('Spamhaus DROP Feed'),
+		'threat': _('Emerging Threats Feed'),
+		'threatfox': _('ThreatFox IOC Feed'),
+		'threatview': _('ThreatView Malicious IPs'),
+		'tor': _('Tor Exit Nodes'),
+		'turris': _('Turris Sentinel Feed'),
+		'uceprotect1': _('UCEPROTECT Level 1'),
+		'uceprotect2': _('UCEPROTECT Level 2'),
+		'uceprotect3': _('UCEPROTECT Level 3'),
+		'urlhaus': _('URLhaus Malware Feed'),
+		'voip': _('VoIP Fraud Feed'),
+		'vpn': _('Public VPN Nodes'),
+		'vpndc': _('VPN Datacenter IPs'),
+		'webclient': _('Malware Webclient Feed')
+	};
+	const feedBase = base.replace(/_[0-9]+$/, '');
+	if (feedMap[feedBase]) {
+		return feedMap[feedBase] + ' (' + proto + ')';
+	}
+	return _('Feed %s (%s)').format(base, proto);
+}
+
 function dirNode(direction, count, bold) {
 	const dirText = (direction && direction !== '-') ? direction : '-';
 	const attrs = bold
 		? { 'style': 'font-weight: 600; text-align: left !important;' }
 		: { 'style': 'text-align: left !important;' };
-	if (!count) {
-		return E('span', attrs, [dirText]);
+	if (dirText === '-') {
+		return E('span', { 'class': 'secbox-muted', 'style': bold ? 'font-weight: 600;' : '' }, ['-']);
 	}
-	return E('span', attrs, [
-		dirText, bold ? ' (' : ': (',
-		fmtCount(count),
-		')'
-	]);
+	return E('span', attrs, [_('%s Hits').format(fmtCount(count))]);
 }
 
 function renderStatRow(label, val, idx, isText, isMono) {
@@ -86,10 +170,10 @@ function renderStatRow(label, val, idx, isText, isMono) {
 	]);
 }
 
-function renderTopPanel(title, hint, list) {
+function renderTopPanel(title, hint, list, emptyMsg) {
 	const rows = list.slice(0, 10).map(function (item, index) {
 		return E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-' + ((index % 2) ? 2 : 1) }, [
-			E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 50% !important; text-align: left !important; font-weight: 600;' }, [item.name]),
+			E('td', { 'class': 'td cbi-section-table-cell', 'style': 'width: 50% !important; text-align: left !important; font-weight: 600;' }, [formatSetName(item.name)]),
 			E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important; text-align: left !important;' }, [fmtCount(item.elements)]),
 			E('td', { 'class': 'td cbi-section-table-cell secbox-mono', 'style': 'width: 25% !important; text-align: left !important; font-weight: 600;' }, [fmtCount(item.hits)])
 		]);
@@ -111,7 +195,7 @@ function renderTopPanel(title, hint, list) {
 					E('tbody', {}, rows.length ? rows : [
 						E('tr', { 'class': 'tr cbi-section-table-row cbi-rowstyle-1' }, [
 							E('td', { 'colspan': 3, 'class': 'td cbi-section-table-cell secbox-muted', 'style': 'text-align: center !important; padding: 16px !important;' }, [
-								_('No Set statistics available yet.')
+								emptyMsg || _('No Set statistics available yet.')
 							])
 						])
 					])
@@ -127,12 +211,12 @@ function buildReportPanels(sum, expiryVal) {
 	const rowSets = [];
 	const tblSets = E('table', { 'class': 'table cbi-section-table', 'id': 'sets', 'style': 'table-layout: fixed; width: 100%;' }, [
 		E('tr', { 'class': 'tr cbi-section-table-titles' }, [
-			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 18%; text-align: left !important;' }, [_('Rule List Name')]),
-			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 10%; text-align: left !important;' }, [_('Entries')]),
-			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Inbound Hits')]),
-			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Outbound Hits')]),
-			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Port / Protocol')]),
-			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 36%; text-align: left !important;' }, [_('Sample Entries (max. 50)')])
+			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 22%; text-align: left !important;' }, [_('Rule List Name')]),
+			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 9%; text-align: left !important;' }, [_('Entries')]),
+			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Inbound Protection')]),
+			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 12%; text-align: left !important;' }, [_('Outbound Protection')]),
+			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 11%; text-align: left !important;' }, [_('Port / Protocol')]),
+			E('th', { 'class': 'th cbi-section-table-cell', 'style': 'width: 34%; text-align: left !important;' }, [_('Sample Entries (max. 50)')])
 		])
 	]);
 
@@ -141,7 +225,7 @@ function buildReportPanels(sum, expiryVal) {
 			const setObj = sum.sets[key] || {};
 			const setElements = Array.isArray(setObj.set_elements) ? setObj.set_elements.join(', ') : '';
 			rowSets.push([
-				E('span', { 'class': 'secbox-mono', 'style': 'font-weight: 600;' }, key),
+				E('span', { 'style': 'font-weight: 600;' }, formatSetName(key)),
 				E('span', { 'class': 'secbox-mono' }, fmtCount(setObj.cnt_elements)),
 				dirNode(setObj.inbound, setObj.cnt_inbound, false),
 				dirNode(setObj.outbound, setObj.cnt_outbound, false),
@@ -235,8 +319,8 @@ function buildReportPanels(sum, expiryVal) {
 
 		/* Top & Worst Sets side-by-side */
 		E('div', { 'class': 'op-grid-2' }, [
-			renderTopPanel(_('Top Sets (Most Hits)'), _('Most frequently triggered rule lists'), hits.hits),
-			renderTopPanel(_('Worst Sets (Least Hits)'), _('Rarely hit lists occupying extra memory'), hits.worst)
+			renderTopPanel(_('Top Sets (Most Hits)'), _('Most frequently triggered rule lists'), hits.hits, _('No traffic has matched any rule list yet.')),
+			renderTopPanel(_('Worst Sets (Least Hits)'), _('Rarely hit lists occupying extra memory'), hits.worst, _('No rule lists available yet.'))
 		]),
 
 		/* Set Details */
@@ -244,7 +328,7 @@ function buildReportPanels(sum, expiryVal) {
 			E('div', { 'class': 'op-card' }, [
 				E('div', { 'class': 'op-card-head-row' }, [
 					E('div', { 'class': 'op-card-header' }, [_('Set details')]),
-					E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Enable Hit Counters in Settings to see how many times each list matched')])
+					E('span', { 'class': 'secbox-muted', 'style': 'font-size: 12px;' }, [_('Tracks inbound and outbound hits per list (enable Hit Counters in Settings for per-IP stats)')])
 				]),
 				E('div', { 'class': 'op-card-body', 'style': 'padding: 0; overflow-x: auto;' }, [
 					tblSets

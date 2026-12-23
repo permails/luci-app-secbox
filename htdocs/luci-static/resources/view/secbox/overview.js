@@ -16,7 +16,7 @@ if (!document.getElementById('secbox-theme-css')) {
 		'id': 'secbox-theme-css',
 		'rel': 'stylesheet',
 		'type': 'text/css',
-		'href': L.resource('view/secbox/custom.css') + '?v=26121'
+		'href': L.resource('view/secbox/custom.css') + '?v=26122'
 	}));
 }
 
@@ -45,13 +45,11 @@ function showInlineNotice(type, message) {
 function handleToggleService(enable, onDone) {
 	const title = enable ? _('Enabling and starting SecBox service...') : _('Stopping and disabling SecBox service...');
 	ui.showIndicator('secbox-action', title);
-	return uci.load('secbox').then(function () {
-		uci.set('secbox', 'global', 'ban_enabled', enable ? '1' : '0');
-		return uci.save();
-	}).then(function () {
-		return uci.apply();
-	}).then(function () {
-		return enable ? callSecboxStart() : callSecboxStop();
+	return (enable ? callSecboxStart() : callSecboxStop()).then(function (res) {
+		uci.unload('secbox');
+		return uci.load('secbox').catch(function () { return 0; }).then(function () {
+			return res;
+		});
 	}).then(function (res) {
 		ui.hideIndicator('secbox-action');
 		if (!enable) {
