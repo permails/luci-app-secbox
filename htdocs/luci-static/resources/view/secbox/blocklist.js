@@ -510,6 +510,9 @@ return view.extend({
 		}
 
 		renderContainer();
+		if (self.autoData.geo_pending || self.data.geo_pending || self.ddnsData.geo_pending) {
+			setTimeout(function () { fetchAll(self.page, self.autoPage); }, 1500);
+		}
 		return mainContainer;
 	},
 
