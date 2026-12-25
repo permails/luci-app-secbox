@@ -624,12 +624,16 @@
 	padding: 18px 22px 14px 22px;
 	border: 1px solid var(--border-color-low);
 	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+	overflow: hidden;
 }
 
 #modal_overlay > .modal.cbi-modal > h4 {
+	width: auto !important;
+	max-width: none !important;
+	box-sizing: border-box;
 	margin: -18px -22px 16px -22px;
 	padding: 14px 22px;
-	border-radius: 10px 10px 0 0;
+	border-radius: 0;
 	background: var(--background-color-medium);
 	border-bottom: 1px solid var(--border-color-low);
 	font-size: 15px;
