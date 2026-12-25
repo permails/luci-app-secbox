@@ -92,6 +92,7 @@ return view.extend({
 					return true;
 				})
 				.map(entry => {
+					if (!entry.time) return entry.msg;
 					const ts = entry.time < 1e12 ? entry.time * 1000 : entry.time;
 					const d = new Date(ts);
 					const pad = n => String(n).padStart(2, '0');
