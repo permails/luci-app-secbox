@@ -337,11 +337,15 @@ return view.extend({
 			const nftPairs = expandPairs(parsePairs(info?.nft_info));
 			const nftMap = {};
 			nftPairs.forEach(p => { if (p[0]) nftMap[p[0].trim()] = (p[1] || '').trim(); });
-			const policyVal = nftMap.policy || 'memory';
+			const policyVal = _(nftMap.policy || 'memory');
 			const prioVal = nftMap.priority || '-100';
 			const expiryVal = (nftMap.expiry && nftMap.expiry !== '-') ? nftMap.expiry : _('Disabled');
 			const floodVal = `ICMP ${nftMap['limit icmp'] || nftMap.icmp || '0'} / SYN ${nftMap['limit syn'] || nftMap.syn || '0'} / UDP ${nftMap['limit udp'] || nftMap.udp || '0'} pps`;
-			const logVal = `${nftMap.loglevel || 'warn'} · ${nftMap['loglimit rate'] || nftMap.rate || '0'}/s (burst ${nftMap['loglimit burst'] || nftMap.burst || '0'})`;
+			const logVal = _('%1$s · %2$s/s (burst %3$s)').format(
+				_(nftMap.loglevel || 'warn'),
+				nftMap['loglimit rate'] || nftMap.rate || '0',
+				nftMap['loglimit burst'] || nftMap.burst || '0'
+			);
 
 			const nftRows = [
 				[
