@@ -2251,6 +2251,9 @@ msgstr "SecBox 规则已重载。"
 msgid "Failed to reload rules: %s"
 msgstr "重载规则失败：%s"
 
+msgid "%1$s · %2$s/s (burst %3$s)"
+msgstr "%1$s · %2$s/s（突发 %3$s）"
+
 msgid "Allowlist Entries"
 msgstr "白名单条目"
 
